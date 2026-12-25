@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<title>Deal Flow</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap">
+<style>
+/* Light, single-theme prototype of the agreed system. All data is synthetic. */
+:root{
+  color-scheme:light;
+  --bg:#f4f6f4; --panel:#ffffff; --fg:#13201b; --muted:#5f6d66; --line:#e1e6e2; --line2:#cbd3ce; --soft:#f9faf9;
+  --brand:#1d5a44; --brand2:#2a724c; --brand-ink:#ffffff; --brand-soft:#e5efe9;
+  --ok:#2a724c; --ok-soft:#e3f1e8; --warn:#8a5208; --warn-soft:#f8eedd; --bad:#b13f2c; --bad-soft:#f8e6e2; --info:#3a5a96; --info-soft:#e6ecf7;
+  --shadow:0 1px 2px rgba(19,32,27,.06),0 4px 16px rgba(19,32,27,.05);
+  --sans:"Heebo","Segoe UI",Arial,sans-serif; --r:12px;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--sans);padding-inline:max(0px,env(safe-area-inset-left,0px)) max(0px,env(safe-area-inset-right,0px))}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,h4,p{margin:0}
+h1{font-size:26px;font-weight:800;line-height:1.2}
+h2{font-size:21px;font-weight:700;line-height:1.3}
+h3{font-size:16px;font-weight:700}
+.muted{color:var(--muted)} .sm{font-size:13px}
+a,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline-offset:2px}
+:focus-visible{outline:3px solid var(--brand)}
+.banner{background:var(--warn-soft);color:#5c3605;border-bottom:1px solid #d9b57a;padding:5px 16px;font-size:12.5px;display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center}
+.banner b{font-weight:700}.banner .sp{margin-inline-start:auto;display:flex;gap:8px}
+.banner button{background:#fff;border:1px solid #d9b57a;color:#5c3605;border-radius:6px;padding:1px 10px;font-size:12.5px}
+/* login */
+.signin{min-height:calc(100vh - 34px);display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 80% 10%,#e5efe9,#f4f6f4 55%)}
+.sicard{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 40px rgba(19,32,27,.10);padding:40px 36px;width:100%;max-width:440px;display:flex;flex-direction:column;gap:18px;align-items:stretch;text-align:center}
+.gbtn{display:flex;gap:12px;align-items:center;justify-content:center;border:1px solid var(--line2);background:#fff;border-radius:10px;padding:12px 16px;font-weight:700;font-size:16px}
+.gbtn:hover{border-color:var(--brand);box-shadow:var(--shadow)}
+.gbtn b{font-size:20px;background:conic-gradient(#ea4335 0 25%,#fbbc05 0 50%,#34a853 0 75%,#4285f4 0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.login{min-height:calc(100vh - 34px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.hero{background:linear-gradient(160deg,#e5efe9,#f9faf9);color:var(--fg);border-inline-end:1px solid var(--line);padding:56px max(24px,5vw);display:flex;flex-direction:column;justify-content:center;gap:20px}
+.hero .logo{color:var(--brand);display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+.logo i{width:34px;height:34px;border-radius:9px;background:var(--brand);color:#fff;display:grid;place-items:center;font-style:normal;font-size:20px}
+.hero h1{font-size:clamp(28px,3.4vw,40px)}
+.hero p{color:var(--muted);max-width:40ch;font-size:17px}
+.hero ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:15px}
+.hero li:before{content:"✓";margin-inline-end:8px;color:var(--brand);font-weight:700}
+.entry{padding:48px max(24px,5vw);display:flex;flex-direction:column;justify-content:center;gap:22px;max-width:640px}
+.who{display:grid;gap:10px}
+.person{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;text-align:start;width:100%;transition:border-color .15s,box-shadow .15s}
+.person:hover{border-color:var(--brand);box-shadow:var(--shadow)}
+.person b{display:block}.person small{color:var(--muted)}
+.person .go{margin-inline-start:auto;color:var(--brand);font-weight:700;font-size:14px}
+.group{font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none}
+.av.lg{width:84px;height:84px;font-size:34px}.av.sm{width:30px;height:30px;font-size:14px}
+/* shell */
+.top{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top .in{max-width:1180px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:18px;min-height:58px;flex-wrap:wrap}
+.top .logo{color:var(--brand);font-weight:800;font-size:17px;display:flex;gap:8px;align-items:center}
+.top .logo i{width:28px;height:28px;font-size:16px;background:var(--brand);color:#fff}
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{background:none;border:0;padding:17px 8px 14px;font-size:14px;border-bottom:3px solid transparent;color:var(--muted);font-weight:500}
+.tab.on{color:var(--brand);border-color:var(--brand);font-weight:700}
+.tab .n{background:var(--bad);color:#fff;border-radius:99px;padding:0 7px;font-size:12px;margin-inline-start:5px}
+.steps{display:flex;gap:8px;list-style:none;flex-wrap:wrap;padding:0;margin:14px 0}.steps li{display:flex;gap:8px;align-items:center;padding:8px 14px;border:1px solid var(--line);border-radius:99px;background:var(--panel);font-size:14px;color:var(--muted)}.steps li span{width:22px;height:22px;border-radius:50%;background:var(--line2);display:grid;place-items:center;font-size:12px;color:#fff}.steps li.on{border-color:var(--brand);color:var(--brand);font-weight:700}.steps li.on span,.steps li.done span{background:var(--brand)}.card.bad{border-color:#d99a1c;background:#fff8ec}
+.dd{position:relative}.car{font-size:10px;opacity:.7}
+.menu{position:absolute;top:calc(100% - 4px);inset-inline-start:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);min-width:190px;padding:6px;z-index:10;display:flex;flex-direction:column}
+.menu.end{inset-inline-start:auto;inset-inline-end:0}
+.menu button{background:none;border:0;text-align:start;padding:9px 12px;border-radius:7px;font-size:14px}.menu button:hover,.menu button.on{background:#eef3f0;color:var(--brand)}
+.menu .who{padding:8px 12px 10px;border-bottom:1px solid var(--line);margin-bottom:4px;line-height:1.3}.menu .who small{display:block;color:var(--muted);font-size:12px}
+.usr{display:flex;gap:8px;align-items:center;background:none;border:1px solid transparent;border-radius:99px;padding:3px 10px 3px 6px;font-weight:600}.usr:hover{border-color:var(--line2)}
+.me{margin-inline-start:auto;display:flex;gap:10px;align-items:center}
+.me .name{font-weight:700;font-size:14px;line-height:1.2}.me small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:8px;padding:6px 14px;font-weight:500}
+.btn:hover{border-color:var(--brand)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}.btn.pri:hover{background:#174a38}
+.btn.sm{padding:3px 10px;font-size:13px}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.main{max-width:1180px;margin:0 auto;padding:24px 16px 64px;display:flex;flex-direction:column;gap:20px}
+.head{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}.head>div{flex:1;min-width:220px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow);min-width:0}
+.card>h3{margin-bottom:10px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.grid3{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;box-shadow:var(--shadow)}
+.kpi b{font-size:28px;display:block;line-height:1.15}.kpi span{color:var(--muted);font-size:13px}
+.kpi.bad b{color:var(--bad)}.kpi.warn b{color:var(--warn)}.kpi.ok b{color:var(--ok)}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;padding:1px 10px;border-radius:99px;background:var(--soft);border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}.chip.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.chip.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}.chip.info{background:var(--info-soft);color:var(--info);border-color:transparent}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none}
+.dot.lr{background:var(--bad)}.dot.lo{background:#d99a1c}.dot.lg{background:var(--ok)}.dot.ln{background:var(--line2)}
+.list{display:flex;flex-direction:column}
+.item{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}.item .g{flex:1;min-width:190px}.item .g b{display:block}.item .g .link{display:block;margin-bottom:2px}.setting{display:flex;align-items:center;gap:10px;flex-direction:row!important;font-size:13px;color:var(--muted)}.setting .inp{width:72px;padding:6px 10px}
+.link{background:none;border:0;padding:0;color:var(--brand);font-weight:700;text-align:start}.link:hover{text-decoration:underline}
+.prog{height:7px;background:var(--line);border-radius:5px;overflow:hidden;width:110px;flex:none}.prog i{display:block;height:100%;background:var(--brand2);border-radius:5px}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:start;font-size:14px;vertical-align:middle}
+th{font-size:12.5px;color:var(--muted);font-weight:700;background:var(--soft)}
+.tw{overflow-x:auto}
+.lock{background:var(--soft);border:1px dashed var(--line2);border-radius:10px;padding:10px 14px;color:var(--muted);font-size:13.5px;display:flex;gap:8px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
+.inp{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:8px 10px;min-height:38px;color:var(--fg);font-size:14.5px;width:100%}
+textarea.inp{min-height:96px;resize:vertical}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:flex;gap:10px;align-items:center;font-size:13.5px}.bar span.l{width:120px;flex:none}.bar .t{flex:1;height:12px;background:var(--line);border-radius:6px;overflow:hidden}.bar .t i{display:block;height:100%;background:var(--brand2)}.bar b{width:22px;text-align:end}
+.stack{display:flex;height:16px;border-radius:8px;overflow:hidden;gap:2px;margin-bottom:10px}.stack i{display:block;height:100%}
+.tl{list-style:none;display:flex;padding:0;margin:10px 0 2px;gap:0}.tl li{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;text-align:center;font-size:13px;color:var(--muted,#5f6d66)}.tl li:not(:last-child)::after{content:"";position:absolute;top:13px;inset-inline-start:50%;width:100%;height:3px;background:#cbd3ce;z-index:0}.tl li.done:not(:last-child)::after{background:#1d5a44}.tl .dt{width:28px;height:28px;border-radius:50%;background:#e4e9e6;color:#5f6d66;display:flex;align-items:center;justify-content:center;font-weight:700;z-index:1}.tl .done .dt{background:#1d5a44;color:#fff}.tl .cur .dt{background:#fff;border:3px solid #1d5a44;color:#1d5a44}.tl .cur .nm{font-weight:700;color:#13201b}.tl .here{font-size:11px;background:#e2f0e9;color:#1d5a44;border-radius:10px;padding:1px 8px}.pr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pr .prog{flex:0 0 120px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.aibtn{margin-inline-start:auto;border-color:#1d5a44;color:#1d5a44}.aib{text-align:start;cursor:pointer;display:flex;flex-direction:column;gap:6px;border:1px solid var(--line2);background:#fff;font:inherit}.aib:hover,.aib.on{border-color:#1d5a44;background:#f1f7f3}.aib .ic{font-size:22px}.chip{font-size:11px;font-weight:600;background:#f8eedd;color:#a8650f;border-radius:10px;padding:2px 8px;margin-inline-start:6px}.lb{unicode-bidi:plaintext;text-align:start}.req{font-size:11px;color:#a8650f}select.inp{width:100%;direction:ltr;text-align:left}.tlc{margin-bottom:0}
+.chk{display:flex;gap:10px;align-items:center;padding:9px 4px;border-top:1px solid var(--line)}.chk:first-child{border-top:0}
+.chk input{width:18px;height:18px;accent-color:var(--brand)}.chk.done span{color:var(--muted);text-decoration:line-through}.chk .no{width:26px;color:var(--muted);font-size:12.5px}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap}.subtabs button{border:1px solid var(--line2);background:#fff;border-radius:99px;padding:4px 14px;font-size:14px}.subtabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.cm{border-inline-start:3px solid var(--line2);padding:3px 12px;margin-bottom:12px}.cm small{display:block;color:var(--muted);font-size:12px}
+.cm.sys{border-color:var(--info);background:var(--info-soft);border-radius:0 8px 8px 0}
+.split{display:grid;grid-template-columns:minmax(260px,360px) minmax(0,1fr);gap:16px;align-items:start}
+.pick{display:block;width:100%;text-align:start;background:none;border:0;border-top:1px solid var(--line);padding:12px 6px;border-radius:0}
+.pick:first-child{border-top:0}.pick.on{background:var(--brand-soft)}.pick b{display:block;font-size:14.5px}
+.slot{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:7px 4px;font-size:13px;text-align:center}.slot.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.avail{display:grid;grid-template-columns:70px repeat(5,1fr);gap:6px;align-items:center;font-size:13px}
+.overlay{position:fixed;inset:0;background:rgba(19,32,27,.4);display:grid;place-items:center;padding:16px;z-index:20}
+.modal{background:#fff;border-radius:16px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 60px rgba(19,32,27,.3)}
+.modal .x{margin-inline-start:auto;background:none;border:0;font-size:20px;color:var(--muted)}
+.toast{position:fixed;bottom:20px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:var(--fg);color:#fff;padding:10px 18px;border-radius:10px;z-index:30;font-size:14px}
+.hint{background:var(--info-soft);border-radius:10px;padding:10px 14px;font-size:14px;color:#25437a}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}dt{color:var(--muted)}dd{margin:0}
+@media (max-width:820px){.login{grid-template-columns:1fr}.hero{padding-block:32px}.split{grid-template-columns:1fr}.top .in{gap:8px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* v2 design: sage background, deep-green header, colour accents */
+:root{--bg:#e9efeb;--line:#d5dfd8;--line2:#bccbc1;--soft:#f3f7f4;--brand:#1d5a44;--shadow:0 1px 2px rgba(19,40,30,.08),0 6px 18px rgba(19,40,30,.07)}
+body{background:var(--bg)}
+.top{background:#17493a;border-bottom:0;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.top .logo{color:#fff}.top .logo i{background:#2a724c;color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.55)}
+.tab{color:#cfe3d9}.tab:hover{color:#fff}.tab.on{color:#fff;border-color:#f2c14e}
+.usr{color:#fff}.usr:hover{border-color:#5f8d7d}.menu button{color:var(--fg)}.menu .who b{color:var(--fg)}
+h1{color:#17493a}
+.card{border:1px solid var(--line);box-shadow:var(--shadow)}
+.card h3{color:#17493a}
+.trk-Scale{border-top:5px solid #1d5a44}.trk-Spark{border-top:5px solid #d08a2e}
+.kpi{border-top:5px solid var(--line2);background:#fff}.kpi.ok{border-top-color:#2a724c;background:#eef6f0}.kpi.warn{border-top-color:#d08a2e;background:#fdf3e1}.kpi.bad{border-top-color:#b13f2c;background:#fbeae6}
+.subtabs button.on{background:#17493a;color:#fff;border-color:#17493a}
+.ftiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.ftile{background:#fff;border:1px solid var(--line);border-top:5px solid #2a724c;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:3px;box-shadow:var(--shadow)}
+.ftile.empty{border-top-color:var(--line2);background:var(--soft);border-style:dashed;border-top-style:solid}
+.fic{font-size:26px;line-height:1}.ftile b{font-size:17px;color:#17493a}
+
+/* vertical timeline checklist */
+.vcard{padding:22px 24px}
+.vhead{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.vtl{display:flex;flex-direction:column}
+.vs{display:flex;gap:16px;position:relative}
+.vsn{width:34px;height:34px;border-radius:50%;background:#fff;border:2px solid var(--line2);display:grid;place-items:center;font-weight:800;font-size:14px;flex:none;z-index:1;color:var(--muted)}
+.vs:not(:last-child) .vsn::after{content:"";position:absolute;top:38px;bottom:0;inset-inline-start:16px;width:2px;background:repeating-linear-gradient(to bottom,var(--line2) 0 5px,transparent 5px 9px)}
+.vs.full .vsn{background:linear-gradient(135deg,#34925f,#1d5a44);border-color:transparent;color:#fff}.vs.full:not(:last-child) .vsn::after{background:#2a724c}
+.vs.cur .vsn{background:linear-gradient(135deg,#2a724c,#17493a);border-color:transparent;color:#fff;box-shadow:0 0 0 5px #cfe3d9,0 4px 12px rgba(23,73,58,.3)}
+.vsb{flex:1;padding-bottom:20px;min-width:0}
+.vsh{width:100%;display:flex;gap:10px;align-items:center;background:none;border:0;padding:5px 0 8px;text-align:start;font-size:16px}
+.vs.cur .vsh b{color:#17493a;font-size:18px}.vs:not(.cur):not(.full) .vsh b{color:var(--muted);font-weight:500}.vs.full .vsh b{color:#2a724c}
+.mini{width:70px;height:6px;background:var(--line);border-radius:99px;overflow:hidden;flex:none}.mini i{display:block;height:100%;background:#2a724c;border-radius:99px}
+.vst{background:#fff;border:1px solid #cfe0d5;border-radius:14px;overflow:hidden;box-shadow:0 4px 18px rgba(23,73,58,.08)}
+.tk{display:flex;gap:14px;align-items:center;padding:13px 16px;border-top:1px solid #edf1ee;transition:background .15s}.tk:first-child{border-top:0}.tk:hover{background:#f6faf7}
+.tk input{width:20px;height:20px;accent-color:var(--brand);flex:none}
+.tkauto{width:20px;height:20px;border-radius:50%;background:#e3f1e8;color:#2a724c;display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+.tkb{flex:1;min-width:0;line-height:1.4}.tk.done{color:var(--muted)}
+.tk.next{background:linear-gradient(90deg,#fff,#eaf5ee);box-shadow:inset -4px 0 0 #2a724c}.tk.next .tkb>div:first-child{font-weight:700;color:var(--fg);font-size:16px}
+.nxt{display:inline-block;background:#2a724c;color:#fff;border-radius:99px;padding:0 9px;font-size:11.5px;font-weight:700;margin-inline-end:8px;vertical-align:1px}
+.autotag{display:inline-block;background:#eef6f0;color:#2a724c;border-radius:99px;padding:0 9px;font-size:11.5px;margin-inline-start:6px}
+.aichip{border:0;background:linear-gradient(135deg,#2a724c,#17493a);color:#fff;border-radius:99px;padding:6px 16px;font-size:13px;font-weight:700;flex:none;box-shadow:0 2px 8px rgba(23,73,58,.25)}.aichip:hover{filter:brightness(1.1)}
+
+.ltwrap{display:flex;gap:16px;align-items:flex-start}.ltmain{flex:1;min-width:0}
+.brief{width:390px;flex:none;position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto;background:#fff;border:1px solid #bcd3c4;border-radius:14px;padding:16px;box-shadow:0 8px 24px rgba(23,73,58,.12);font-size:14px;line-height:1.8}
+.brief .bh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.brief h4{margin:14px 0 4px;color:#17493a;font-size:14px}.brief ul{margin:0;padding-inline-start:18px}.brief li{margin-bottom:4px}
+.bm{font-size:12px;color:#5d6f66;white-space:nowrap}.bd{color:#5d6f66;font-size:13px;margin:6px 0}.bs{margin:4px 0}.bq{font-style:italic;color:#333}
+.bw{background:#ffe8c4;border-radius:4px;padding:0 4px}.bf{background:#dcebff;border-radius:4px;padding:0 4px}
+.bn{margin-top:14px;padding:8px 10px;background:#f3f8f4;border-radius:8px;font-size:12.5px;color:#5d6f66;line-height:1.6}.sug ul{padding-inline-start:18px;line-height:1.8}
+@media(max-width:1000px){.ltwrap{flex-direction:column}.brief{width:100%;position:static;max-height:none}}
+body{margin:0}.slot{min-height:36px}
+@media(max-width:820px){.banner{padding:4px 12px;flex-wrap:nowrap}.top .in{display:grid;grid-template-columns:1fr auto;padding-block:6px 0;gap:0;min-height:0}.tabs{grid-row:2;grid-column:1/-1;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tabs:has(.menu){overflow:visible;flex-wrap:wrap}.tab{padding:10px 8px 9px;white-space:nowrap}.tl li{font-size:11px;line-height:1.3}}[hidden]{display:none!important}</style></head><body>
+<div id="root" dir="rtl" lang="he"></div>
+
+<script>
+(() => {
+'use strict';
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const $ = (s, r = document) => r.querySelector(s);
+
+/* ---------- synthetic data ---------- */
+const PEOPLE = {
+  hila: { name: 'הילה רז', first: 'הילה', title: 'אנליסטית Deal Flow', study: 'הנדסת תעשייה וניהול', deg: 'תואר ראשון, שנה ג׳', cohort: '2026-27', bio: 'מתעניינת בטכנולוגיות מים וחקלאות. לפני הקרן: פרויקט גמר בייעול שרשראות אספקה.', color: '#1d5a44' },
+  itay: { name: 'איתי דגן', first: 'איתי', title: 'אנליסט Deal Flow', study: 'מדעי המחשב', deg: 'תואר ראשון, שנה ב׳', cohort: '2026-27', bio: 'מפתח צד שרת לשעבר, אוהב מוצרי תשתית ו-B2B. בודק כל דמו עד הסוף.', color: '#3a5a96' },
+  roni: { name: 'רוני שגב', first: 'רוני', title: 'אנליסטית Deal Flow', study: 'כלכלה וניהול', deg: 'תואר ראשון, שנה ג׳', cohort: '2026-27', bio: 'מגיעה מעולם הפינטק. אוהבת לפרק מודלים עסקיים ולשאול את השאלה הלא נוחה.', color: '#8a5208' },
+  galit: { name: 'גלית', first: 'גלית', title: 'מנהלת הדיל-פלואו', color: '#7a3b6e' },
+  amit: { name: 'עמית', first: 'עמית', title: 'מנכ״ל · צפייה בלבד', color: '#2a6f86' },
+};
+const STAGES = { assigned: 'שובץ', contacted: 'נוצר קשר', m1sched: 'פגישה ראשונה נקבעה', m1done: 'אחרי פגישה ראשונה', docs: 'התבקשו מסמכים', m2: 'פגישה שנייה', ic: 'ועדת השקעות', hold: 'בהמתנה' };
+const CLOSED = ['hold'];
+const TL = { Scale: ['Application', 'First Meeting', 'Second Meeting', 'Demo evening', 'Committee', 'Decision'], Spark: ['Application', 'First Meeting', 'Team review', 'Team pitch'] };
+const TLCUR = { Scale: { assigned: 1, contacted: 1, m1sched: 1, m1done: 2, docs: 2, m2: 2, ic: 4, hold: 1 }, Spark: { assigned: 1, contacted: 1, m1sched: 1, m1done: 2, docs: 2, m2: 2, ic: 3, hold: 1 } };
+function timeline(s) {
+  const steps = TL[s.track], cur = TLCUR[s.track][s.stage];
+  return '<div class="card tlc"><h3>איפה הסטארטאפ במסלול ' + s.track + '</h3><ol class="tl">' + steps.map((n, i) => '<li class="' + (i < cur ? 'done' : i === cur ? 'cur' : '') + '"><span class="dt">' + (i < cur ? '✓' : i + 1) + '</span><span class="nm">' + n + '</span>' + (i === cur ? '<span class="here">' + (s.stage === 'hold' ? 'בהמתנה' : 'כאן עכשיו') + '</span>' : '') + '</li>').join('') + '</ol></div>';
+}
+const OPT = {
+  prod: ['Solves a clear problem in a new way', 'Solves a real problem, similar to existing products', 'The problem is real, the solution is still unclear', 'The problem itself is not clear yet'],
+  teamL: ['Very strong', 'Good', 'Mixed', 'Weak'],
+  commit: ['Full time, or with a date to start', 'Part time for now', 'Not decided'],
+  teamK: ['Very strong', 'Good', 'Mixed', 'Weak'],
+  pot: ['Yes, soon', 'Maybe, in a few months', 'Unlikely', 'No'],
+};
+const AIX = {
+  5: { t: 'מחקר והכנת שאלות', src: 'כרטיס הסטארטאפ וקבצים מהתיקייה שלו, חיפוש ברשת', out: 'מסמך מחקר: Soilara\n\nרקע: מערכות השקיה חכמות שחוסכות מים בחקלאות פתוחה.\nמה אמרו היזמים: חיסכון של כ-30% במים בפיילוט בעמק.\nמה מצאנו ברשת: שלושה מתחרים ישירים, שוק בצמיחה.\n\nשאלות לפגישה:\n1. מה העלות לחקלאי לדונם, ומה החיסכון בפועל?\n2. כמה לקוחות משלמים היום?\n3. במה אתם שונים מהמתחרים?' },
+  14: { t: 'מחקר אחרי הפגישה', src: 'תמלול או סיכום הפגישה, קבצי הסטארטאפ, חיפוש ברשת', out: 'מחקר המשך אחרי הפגישה:\n\nנקודות שעלו: חיסכון במים בפיילוט, מודל תמחור פתוח.\nמה לבדוק: נתוני הפיילוט המלאים, דרישות רגולציה, מחירי מתחרים.\nממצאים עד כה: שני מתחרים מציעים מנוי שנתי בטווח מחירים דומה.' },
+  15: { t: 'מייל פולו-אפ עם שאלות', src: 'תמלול או סיכום הפגישה, כרטיס הסטארטאפ', out: 'שלום,\nתודה על הפגישה. כמה שאלות שנשארו פתוחות:\n1. אפשר לקבל את דוח הפיילוט המלא?\n2. מה התמחור הצפוי ללקוח חדש?\n3. מי מהצוות מוביל את המכירות?\nבברכה,' },
+  19: { t: 'שאלות נוספות לפי הצורך', src: 'מייל הפולו-אפ של היזמים (התשובות שלהם), תמלול הפגישה', out: 'שלום,\nתודה על התשובות. לקראת הפגישה השנייה נשמח להבהרות:\n1. איך נראית התחזית ל-12 החודשים הקרובים?\n2. מה סטטוס האישור הרגולטורי?\nבברכה,' },
+};
+function aiPanel(s) {
+  const k = st.ai && st.ai.sid === s.id ? st.ai.k : null; if (!k) return '';
+  const x = AIX[k];
+  return '<div class="card" style="margin-top:12px"><div class="head"><h3>✦ ' + esc(x.t) + ' <span class="chip">טיוטת AI · פרטית</span></h3></div><p class="sm muted" style="margin-bottom:8px">נבנה מ: ' + esc(x.src) + '</p><textarea class="inp" style="min-height:190px">' + esc(x.out) + '</textarea><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn pri sm" data-act="toast" data-m="נשמר בסטארטאפ">אישור ושמירה</button><button class="btn sm" data-act="toast" data-m="יוצא למסמך">ייצוא למסמך</button><button class="btn sm" data-act="ai" data-sid="' + s.id + '" data-k="' + k + '">יצירה מחדש</button></div><p class="sm muted" style="margin-top:8px">הטיוטה רק שלך עד שתאשר/י. שום דבר לא נשלח אוטומטית.</p></div>';
+}
+const BRIEF = {
+  Scale: [
+    ['חשיבות המוצר', [['הלקוחות מבזבזים מים בגלל השקיה לפי שעון, והמוצר מתאים את ההשקיה לנתוני קרקע.', 'יזם: דנה', '04:10', ''], ['בידול מול מתחרים קיימים הוזכר, בלי פירוט.', 'אנליסט שני', '12:40', 'f'], ['"היום חקלאי משלם על מים שהצמח לא צריך."', 'יזם: דנה', '05:02', 'q']]],
+    ['צוות', [['שני מייסדים: דנה (CEO, 8 שנים בחקלאות) ועומר (CTO, ניסיון בחיישנים).', 'יזם: עומר', '08:15', ''], ['עובדים במשרה חלקית, ועוד מפתח אחד מצטרף ברבעון הבא.', 'יזם: דנה', '09:30', '']]],
+    ['נכונות להתחייב', [['שניהם אמרו שהם מוכנים לעזוב עבודה אחרת בתוך חצי שנה.', 'יזם: דנה', '41:20', ''], ['עומר לא ציין תאריך.', 'אנליסט', '42:05', '']]],
+    ['נקודות שעלו: חוזקות', [['לקוח ראשון משלם כבר 6 חודשים.', 'יזם: עומר', '22:10', 'f'], ['פיילוט בשני משקים.', 'יזם: דנה', '24:35', 'f']]],
+    ['נקודות שעלו: חולשות', [['אין עדיין אישור רגולטורי, ולדברי היזמים הוא צפוי בעוד כארבעה חודשים.', 'יזם: דנה', '31:00', 'w'], ['התמחור עדיין לא סופי ומשתנה לפי לקוח.', 'יזם: עומר', '35:45', 'w']]],
+    ['Traction', [['שלושה לקוחות משלמים, הכנסה חודשית של כ-4,000 דולר.', 'יזם: עומר', '22:50', 'f'], ['ניצול הפיילוט עלה ל-70% בחודשיים האחרונים.', 'יזם: דנה', '25:10', 'f']]],
+  ],
+  Spark: [
+    ['הבעיה', [['מפתחים מגלים חולשות אבטחה מאוחר מדי בתהליך.', 'יזמית: מאיה', '03:20', '']]],
+    ['הפתרון', [['סריקת קוד אוטומטית בזמן הכתיבה, כתוסף לסביבת הפיתוח.', 'יזמית: מאיה', '06:10', ''], ['"אנחנו תופסים את הבעיה לפני שהיא נכנסת למאגר."', 'יזמית: מאיה', '06:45', 'q']]],
+    ['הצוות', [['יזמית יחידה, עם מפתח חלקי שמסייע בניסוי.', 'יזמית: מאיה', '10:05', 'w']]],
+    ['Traction ומוצר עובד', [['אב-טיפוס עובד, שלושה משתמשים בניסוי.', 'יזמית: מאיה', '18:30', 'f']]],
+    ['פוטנציאל למסלול Scale', [['מתכננת לגייס שותף טכנולוגי בעוד כשלושה חודשים.', 'יזמית: מאיה', '27:15', '']]],
+  ],
+};
+function briefPanel(s) {
+  if (st.brief === false) return '';
+  const L = s.track === 'Scale';
+  const mk = (r) => '<li>' + (r[3] === 'q' ? '<span class="bq">' + esc(r[0]) + '</span>' : '<span class="' + (r[3] === 'w' ? 'bw' : r[3] === 'f' ? 'bf' : '') + '">' + esc(r[0]) + '</span>') + ' <span class="bm">' + esc(r[1]) + ' · דקה ' + r[2] + '</span></li>';
+  return '<aside class="brief" aria-label="בריף הפגישה הראשונה"><div class="bh"><b>📋 בריף הפגישה הראשונה</b><button class="btn sm" data-act="brief" aria-label="סגירת הבריף">✕</button></div>'
+    + '<div class="bt"><span class="chip">תיאורי בלבד</span> <span class="chip">נוצר ע״י AI · רק לך</span></div>'
+    + '<p class="bd">12.11.2026 · 52 דקות · משתתפים: את/ה, אנליסט/ית שני/ה ושני יזמים</p>'
+    + '<p class="bs">' + (L ? 'חברה שמתאימה השקיה חקלאית לנתוני קרקע בזמן אמת. כרגע פועלת עם שלושה לקוחות משלמים.' : 'חברה צעירה שסורקת קוד אוטומטית לאיתור חולשות אבטחה בזמן הכתיבה. בשלב אב-טיפוס.') + '</p>'
+    + BRIEF[s.track].map((g) => '<h4>' + g[0] + '</h4><ul>' + g[1].map(mk).join('') + '</ul>').join('')
+    + '<h4>הפתקים האישיים שלך</h4><p class="bs">"לשאול על הרגולציה בפגישה השנייה. עומר נראה פחות בטוח בתמחור."</p><p class="bs"><a href="#" onclick="return false">קישור לתמלול המלא</a></p>'
+    + '<p class="bn">הבריף לא ממלא את הטופס ולא מציע ציון או צבע. ההדגשות (כתום: חולשות, כחול: עובדות עסקיות) הן הצעת AI, ואת/ה מאשר/ת.</p></aside>';
+}
+function sugPanel() {
+  return '<div class="card sug"><h3>✦ הצעות לשיפור</h3><p class="sm muted">הערות על הטופס שמילאת. הן לא משנות אותו ולא חוסמות הגשה.</p><ul class="sm"><li><b>פספוס:</b> עלה בדקה 31 שהאישור הרגולטורי צפוי בעוד ארבעה חודשים, ובטופס הוא מופיע בלי מועד.</li><li><b>ניסוח:</b> "בידול מוגבל" ב-Product לא מפורט. אפשר להוסיף על מה זה מבוסס.</li><li><b>שאלה פתוחה:</b> מי מהצוות מוביל את המכירות?</li></ul></div>';
+}
+function ltForm(s, lead) {
+  const dis = lead ? '' : 'disabled';
+  const ta = (l, v, req) => '<label class="field"><span class="lb">' + l + '</span>' + (req ? ' <span class="req">חובה</span>' : '') + '<textarea class="inp" ' + dis + '>' + esc(v || '') + '</textarea></label>';
+  const se = (l, o, i) => '<label class="field"><span class="lb">' + l + '</span>' + '<select class="inp" ' + dis + '><option value="">בחירה...</option>' + o.map((x, k) => '<option ' + (k === i ? 'selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></label>';
+  const ro = (l, v) => '<label class="field"><span class="lb">' + l + '</span>' + '<input class="inp" disabled value="' + esc(v) + '"></label>';
+  const L = s.track === 'Scale';
+  const lights = L
+    ? [['G', 'Green: move forward'], ['O', 'Yellow: find out more first'], ['R', 'Red: stop here']]
+    : [['G', 'YES'], ['O', 'Maybe'], ['R', 'NO']];
+  const lq = L ? 'What should happen next, in your view?' : 'Should this startup pitch to the team?';
+  const light = '<div class="card"><h3 class="lb">Traffic light</h3><p class="sm" style="margin-bottom:8px">' + lq + '</p><div class="subtabs" style="flex-direction:column;align-items:stretch" role="radiogroup" aria-label="בחירת רמזור">' + lights.map(([k, l]) => '<button class="' + (s.light === k ? 'on' : '') + '" style="text-align:start" role="radio" aria-checked="' + (s.light === k) + '" ' + dis + ' data-act="light" data-sid="' + s.id + '" data-l="' + k + '">' + dot(k) + ' ' + l + '</button>').join('') + '</div></div>';
+  const body = L
+    ? '<div class="card"><h3 class="lb">General</h3><div class="grid">' + ro('💡 Startup', s.name) + ro('Second analyst', s.second ? PEOPLE[s.second].name : '') + '</div>' + ta('Overall impression', 'צוות חזק, מוצר ברור, אבל אישורים רגולטוריים עדיין חסרים.', true) + '</div>'
+      + '<div class="card"><h3 class="lb">Product</h3>' + se("How strong is the product?", OPT.prod, 1) + ta('Why?', 'פותר צורך אמיתי, בידול מוגבל מול פתרונות קיימים.') + '</div>'
+      + '<div class="card"><h3 class="lb">Team</h3><div class="grid">' + se('How strong is the team?', OPT.teamL, 1) + se('Time the founders can give', OPT.commit, 0) + '</div></div>'
+      + '<div class="card"><h3 class="lb">Strengths &amp; Weaknesses</h3><div class="grid">' + ta('Strengths', 'צוות מנוסה, לקוח ראשון משלם.') + ta('Concerns', 'אין עדיין אישור רגולטורי. תמחור לא סופי.') + '</div></div>'
+      + '<div class="card"><h3 class="lb">Progress so far</h3>' + ta('Users, customers, pilots', 'פיילוט בשני משקים.') + '</div>' + light
+    : '<div class="card"><h3 class="lb">General</h3>' + ro('💡 Startup', s.name) + ta('Overall impression', 'רעיון ברור, יזמית מוטיבציה גבוהה.', true) + '</div>'
+      + '<div class="card"><h3 class="lb">Product</h3><div class="grid">' + ta('The Problem', 'מפתחים מגלים חולשות אבטחה מאוחר מדי.') + ta('The Solution', 'סריקת קוד אוטומטית בזמן הכתיבה.') + '</div></div>'
+      + '<div class="card"><h3 class="lb">Team</h3>' + se('How strong is the team?', OPT.teamK, 1) + ta('Notes', '') + '</div>'
+      + '<div class="card"><h3 class="lb">Traction</h3>' + se('Is there a working product?', ['Yes', 'No'], 0) + ta('Progress so far', 'אב-טיפוס עובד, שלושה משתמשים בניסוי.') + '</div>'
+      + '<div class="card"><h3 class="lb">Scale Potential</h3>' + se('Could it move to the Scale track?', OPT.pot, 1) + '</div>'
+      + '<div class="card"><h3 class="lb">More notes</h3>' + ta('Personal opinion', '') + '</div>' + light;
+  const note = '<div class="lock">🔗 כשהטופס נשלח, הרשומה נכתבת גם למאגר. ' + (lead ? 'רק המוביל ממלא את הטופס.' : 'האנליסט השני צופה בלבד.') + '</div>';
+  const tools = lead ? '<div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn sm" data-act="brief">' + (st.brief === false ? '📋 הצגת הבריף' : '📋 הסתרת הבריף') + '</button></div>' : '';
+  const after = lead ? '<div style="margin:12px 0"><button class="aichip" data-act="sug">✦ הצעות לשיפור</button></div>' + (st.sug ? sugPanel() : '') : '';
+  return '<div class="ltwrap"><div class="ltmain">' + tools + '<p class="sm muted" style="margin-bottom:10px">טופס ' + (L ? 'Scale: אחרי פגישה ראשונה' : 'Spark: החלטה של האנליסט המוביל') + '. הרמזור משפיע על מה שגלית רואה בראש הסקירה, ואנליסטים אחרים לא רואים אותו.</p>' + body + after + note + '</div>' + (lead ? briefPanel(s) : '') + '</div>';
+}
+const ITEMS = [[1, 'תיאום עם אנליסט/ית שני/ה'], [2, 'מייל פתיחה ליזמים'], [3, 'קביעת פגישה וזימון ביומן'], [4, 'צירוף הצוות לזימון'], [5, 'מחקר והכנת שאלות'], [6, 'בדיקה שהחומרים התקבלו'], [7, 'עותק של מצגת הפתיחה'], [8, 'הצגת הצוות והקרן'], [9, 'פיץ׳ של היזמים'], [10, 'שאלות ותשובות'], [11, 'השלבים הבאים + מייל תודה'], [13, 'טופס הרמזור'], [14, 'מחקר אחרי הפגישה'], [15, 'מייל פולו-אפ עם שאלות'], [16, 'קביעת פגישה שנייה'], [17, 'צירוף הצוות לזימון השני'], [18, 'פגישה שנייה'], [19, 'שאלות נוספות לפי הצורך'], [20, 'תחילת בדיקת נאותות'], [21, 'שיחות עם מומחי תחום'], [22, 'סיכום מוצר, תחרות ושיחות מומחים'], [23, 'הכנה לוועדת ההשקעות']];
+const mk = (id, name, track, stage, lead, second, light, idle, done, one, due, draft) => ({ id, name, track, stage, lead, second, light, idle, ticks: new Set(ITEMS.slice(0, done).map((x) => x[0])), one, due, draft });
+const S = [
+  mk('soi', 'Soilara', 'Scale', 'm2', 'hila', 'itay', 'G', 1, 18, 'מערכות השקיה חכמות שחוסכות מים בחקלאות פתוחה.', '4.12', 'שלום, תודה על הפגישה הראשונה. לקראת הפגישה השנייה נשמח לקבל את נתוני החיסכון מהפיילוט בעמק ואת מודל התמחור…'),
+  mk('cul', 'Cultiq Bio', 'Scale', 'm1done', 'itay', 'roni', 'R', 9, 13, 'בדיקת אבחון מהירה לזיהוי חיידקים עמידים בבתי חולים.', '3.12', 'שלום, תודה על הפגישה. כמה שאלות שנשארו פתוחות לגבי האישורים הרגולטוריים והלקוחות הראשונים…'),
+  mk('cod', 'Codelark Labs', 'Spark', 'contacted', 'roni', null, 'O', 3, 5, 'כלי ניתוח קוד שמזהה חולשות אבטחה לפני שהן מגיעות לפרודקשן.', '6.12', 'שלום, אנחנו מהקרן. נשמח לתאם שיחה קצרה כדי להכיר…'),
+  mk('car', 'Caremosa Health', 'Scale', 'docs', 'hila', null, '', 2, 15, 'פלטפורמת מעקב להורים לילדים עם מחלות כרוניות.', '5.12', 'שלום, ממשיכים מהפגישה. מצורפת רשימת המסמכים שביקשנו…'),
+  mk('wri', 'Writelio', 'Spark', 'm1sched', 'roni', null, 'O', 8, 8, 'אפליקציית למידה לכתיבה מקצועית באנגלית לדוברי עברית.', '8.12', 'שלום, תודה שהסכמתם לפגישה. הצעה לשלושה מועדים…'),
+  mk('cor', 'Corrolux', 'Spark', 'assigned', null, null, '', 12, 0, 'חיישנים לניטור קורוזיה בצנרת תעשייתית.', '', ''),
+  mk('bil', 'Billorva', 'Scale', 'assigned', null, null, '', 5, 0, 'פלטפורמת תשלומים בין חברות לספקים, עם אימות חשבוניות אוטומטי.', '', ''),
+];
+sById0();
+function sById0() { const f = (id) => S.find((x) => x.id === id); f('car').nolight = 3; f('cul').od = '1.12'; f('soi').op = 'הלקוח המוביל בעמק משכנע, אבל עדיין חסר מודל תמחור ברור. הייתי מבקש נתוני חיסכון מהפיילוט לפני הפגישה השנייה.'; }
+const sById = (id) => S.find((x) => x.id === id);
+const CATS = [['assignment', 'שיבוץ וצוות'], ['scheduling', 'תיאום פגישות'], ['checklist', 'צ׳קליסט ותהליך העבודה'], ['documents', 'מסמכים ותיקיות'], ['founders', 'פנייה ליזמים'], ['system', 'תקלה או שאלה על המערכת'], ['other', 'אחר / כללי']];
+const catName = (id) => (CATS.find((c) => c[0] === id) || [0, id])[1];
+const STAT = { open: 'פתוחה', prog: 'בטיפול', closed: 'סגורה' };
+const T = [
+  { id: 4, subject: 'פגישה מחר ואין לי אנליסט שני', desc: 'הפגישה הראשונה עם Writelio מחר ב-11:00 ואף אחד מהאנליסטים לא פנוי. צריך עזרה בהתאמה.', cat: 'scheduling', st: 'open', sid: 'wri', by: 'roni', at: '2.12', esc: false, urg: 'block', cm: [] },
+  { id: 3, subject: 'אין תגובה מהיזמים כבר שבועיים', desc: 'שלחתי שני מיילים ולא קיבלתי תשובה. מבקש עצה אם לנסות ערוץ אחר.', cat: 'founders', st: 'open', sid: 'cul', by: 'itay', at: '1.12', esc: false, urg: 'urgent', cm: [] },
+  { id: 2, subject: 'שאלה על סעיף 13 בצ׳קליסט', desc: 'האם טופס הרמזור חובה גם כשהיזמים ביטלו את הפגישה השנייה?', cat: 'checklist', st: 'prog', sid: 'soi', by: 'hila', at: '30.11', esc: false, urg: 'normal', cm: [{ by: 'galit', at: '1.12', t: 'כן, אבל אפשר למלא אותו חלקית. תסמני מה לא אומת.' }] },
+  { id: 1, subject: 'אין לי גישה לתיקיית המסמכים של הסטארטאפ', desc: 'התיקייה לא נפתחת אצלי כבר שלושה ימים.', cat: 'documents', st: 'prog', sid: 'wri', by: 'roni', at: '28.11', esc: true, urg: 'normal', cm: [{ by: 'galit', at: '29.11', t: 'בדקתי, זו בעיית הרשאות ברמת הקרן. מעבירה לעמית.' }, { by: 'sys', at: '29.11', t: 'הפנייה הועברה למנכ״ל (עמית).' }] },
+];
+const st = { syncAt: 'לפני 6 דקות', syncFail: false, cy: 1, cyExp: false, cyOk: false, cyTeam: 'same', signin: false, user: { id: 'hila', role: 'analyst' }, view: 'startup', param: 'car', tab: 'cl', modal: null, toast: '', stuck: 7, sel: null, filt: '', avail: new Set(['0-1', '0-2', '1-1', '2-3', '3-1', '3-2', '4-0']), nextId: 5, personal: [{ t: 'לקרוא על מתחרים של Cultiq Bio', due: '5.12' }] };
+
+/* ---------- logic (the same rules as the real spec) ---------- */
+const openCount = (sid) => T.filter((t) => t.sid === sid && t.st !== 'closed').length;
+function flagsOf(s) {
+  const f = [];
+  if (!s.lead) f.push('unassigned');
+  if (s.light === 'R') f.push('red');
+  if (T.some((t) => t.sid === s.id && t.st !== 'closed' && t.urg === 'block')) f.push('block'); else if (openCount(s.id)) f.push('ticket');
+  if (s.nolight && !s.light) f.push('help');
+  if (s.lead && !CLOSED.includes(s.stage) && s.idle >= st.stuck) f.push('stuck');
+  return f;
+}
+const FL = { block: ['bad', 'פנייה חוסמת'], help: ['warn', 'צריך עזרה · פגישה בלי רמזור'], red: ['bad', 'רמזור אדום'], unassigned: ['warn', 'לא משובץ'], ticket: ['info', 'פנייה פתוחה'], stuck: ['warn', 'תקוע'] };
+const rank = (s) => { const f = flagsOf(s); return (f.includes('block') ? 16 : 0) + (f.includes('red') ? 8 : 0) + (f.includes('unassigned') ? 4 : 0) + (f.includes('ticket') ? 2 : 0) + (f.includes('stuck') ? 1 : 0) + (f.includes('help') ? 3 : 0); };
+const pct = (s) => Math.round((s.ticks.size / ITEMS.length) * 100);
+const mine = (s) => st.user && st.user.role === 'analyst' && (s.lead === st.user.id || s.second === st.user.id);
+const lightName = { R: 'אדום', O: 'צהוב', G: 'ירוק', '': 'טרם הוערך' };
+const myStartups = () => S.filter(mine);
+const visibleTickets = () => {
+  const u = st.user;
+  return T.filter((t) => u.role === 'manager' || (u.role === 'viewer' && t.esc) || (u.role === 'analyst' && t.by === u.id));
+};
+
+/* ---------- small renderers ---------- */
+const av = (id, cls = '') => `<span class="av ${cls}" style="background:${PEOPLE[id].color}" aria-hidden="true">${esc(PEOPLE[id].first[0])}</span>`;
+const dot = (l) => `<span class="dot l${(l || 'n').toLowerCase()}" title="${lightName[l || '']}"></span>`;
+const chip = (t, c = '') => `<span class="chip ${c}">${esc(t)}</span>`;
+const flagChips = (s) => flagsOf(s).map((f) => chip(f === 'stuck' ? `תקוע · ${s.idle} ימים` : FL[f][1], FL[f][0])).join(' ');
+const prog = (s) => `<span class="prog" role="img" aria-label="התקדמות ${pct(s)}%"><i style="width:${pct(s)}%"></i></span> <span class="sm muted">${pct(s)}%</span>`;
+const role2 = (s, id) => (s.lead === id ? chip('מוביל', 'ok') : s.second === id ? chip('אנליסט שני', 'info') : '');
+const people = (s) => s.lead ? `${PEOPLE[s.lead].first}${s.second ? ' · שני: ' + PEOPLE[s.second].first : ''}` : 'לא משובץ';
+
+/* ---------- sign-in ---------- */
+function signin() {
+  return `<main class="signin"><section class="sicard"><div style="display:flex;justify-content:center;align-items:center;gap:10px;color:var(--brand);font-weight:800;font-size:20px"><i><svg width="60%" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2 3h12M4.500 8h7M7 13h2"/></svg></i> Deal Flow</div>
+  <div><h1 style="font-size:26px">התחברות</h1><p class="muted" style="margin-top:6px">נכנסים עם חשבון הארגון של הקרן. אין צורך בסיסמה נוספת.</p></div>
+  <button class="gbtn" data-act="google"><b>G</b> כניסה</button>
+  <div class="sm muted" style="border-top:1px solid var(--line);padding-top:14px">הגישה לחשבונות מאושרים בלבד. אם אין לך גישה, פני לגלית.</div>
+  <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">${chip("אנליסטים","ok")}${chip("מנהלת הדיל-פלואו","info")}${chip("מנכ״ל (צפייה)","warn")}</div>
+  <p class="sm muted">בהדגמה הלחיצה עוברת לבחירת משתמש לדוגמה.</p></section></main>`;
+}
+/* ---------- login ---------- */
+function login() {
+  const row = (id, sub) => `<button class="person" data-act="login" data-id="${id}">${av(id)}<span><b>${esc(PEOPLE[id].name)}</b><small>${esc(sub)}</small></span><span class="go">כניסה ←</span></button>`;
+  return `<main class="login">
+    <section class="hero"><div class="logo"><i><svg width="60%" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2 3h12M4.500 8h7M7 13h2"/></svg></i> Deal Flow</div>
+      <h1>כל הסטארטאפים, כל הצעדים, במקום אחד.</h1>
+      <p>המערכת של צוות הדיל-פלואו: צ׳קליסט לכל סטארטאפ, טופס רמזור, תיאום פגישות ופניות לצוות הניהול.</p>
+      <ul><li>האנליסטים עובדים על הסטארטאפים שלהם</li><li>גלית רואה מה דורש טיפול, בלי להיכנס לטיוטות</li><li>פניות עם מעקב והעברה למנכ״ל</li></ul></section>
+    <section class="entry"><div><h2>בחירת משתמש לדוגמה</h2><p class="muted" style="margin-top:4px">בגרסה האמיתית המשתמש נקבע לפי חשבון הארגון. כאן בוחרים מי להיות כדי לראות כל תפקיד. השמות והנתונים בדויים.</p></div>
+      <div class="who"><div class="group">אנליסטים</div>${row('hila', 'אנליסטית Deal Flow‏ · 2 סטארטאפים')}${row('itay', 'אנליסט Deal Flow · מוביל ב-Cultiq Bio, שני ב-Soilara')}${row('roni', 'אנליסטית Deal Flow‏ · 3 סטארטאפים')}
+      <div class="group" style="margin-top:6px">הנהלה</div>${row('galit', 'מנהלת הדיל-פלואו')}${row('amit', 'מנכ״ל · צפייה בלבד')}</div>
+      <p class="sm muted"></p></section></main>`;
+}
+
+/* ---------- shell ---------- */
+const NAV = {
+  analyst: [['tasks', 'המשימות שלי'], { g: 'st', l: 'סטארטאפים', items: [['mine', 'הסטארטאפים שלי'], ['openreq', 'פתוחים לבקשה'], ['all', 'כל הסטארטאפים']] }, ['tickets', 'פניות'], ['sched', 'תיאום פגישות'], { g: 'res', l: 'משאבים', items: [['tools', 'ארגז כלים'], ['community', 'קהילה'], ['people', 'צוות האנליסטים']] }],
+  manager: [['overview', 'סקירה'], ['requests', 'בקשות הובלה'], ['tickets', 'פניות'], ['all', 'כל הסטארטאפים'], { g: 'cnt', l: 'ניהול', items: [['cycle', 'מחזור סמסטר'], ['sync', 'סנכרון המאגר'], ['community', 'לוח הודעות'], ['content', 'ניהול תוכן'], ['settings', 'הגדרות'], ['people', 'צוות האנליסטים']] }],
+  viewer: [['tickets', 'פניות שהועברו'], ['all', 'כל הסטארטאפים']],
+};
+function shell(body) {
+  const u = st.user; const p = PEOPLE[u.id];
+  const n = u.role === 'manager' ? T.filter((t) => t.st === 'open').length : u.role === 'viewer' ? T.filter((t) => t.esc && t.st !== 'closed').length : 0;
+  const badge = (k) => (k === 'tickets' && n ? '<span class="n">' + n + '</span>' : k === 'requests' && REQS.length ? '<span class="n">' + REQS.length + '</span>' : '');
+  const isOn = (k) => st.view === k || (k === 'mine' && st.view === 'startup');
+  const tabs = NAV[u.role].map((x) => {
+    if (!Array.isArray(x)) {
+      const on = x.items.some(([k]) => isOn(k)); const open = st.menu === x.g;
+      return '<div class="dd"><button class="tab ' + (on ? 'on' : '') + '" data-act="menu" data-m="' + x.g + '" aria-haspopup="true" aria-expanded="' + open + '">' + x.l + ' <span class="car">▾</span></button>' + (open ? '<div class="menu" role="menu">' + x.items.map(([k, l]) => '<button role="menuitem" class="' + (isOn(k) ? 'on' : '') + '" data-act="nav" data-v="' + k + '">' + l + '</button>').join('') + '</div>' : '') + '</div>';
+    }
+    return '<button class="tab ' + (isOn(x[0]) ? 'on' : '') + '" data-act="nav" data-v="' + x[0] + '">' + x[1] + badge(x[0]) + '</button>';
+  }).join('');
+  const syncWarn = u.role === 'manager' && st.syncFail ? '<button class="btn sm" style="background:#fdf3e1;border-color:#d08a2e;color:#8a5208" data-act="nav" data-v="sync">⚠ כשל בסנכרון</button>' : '';
+  const umenu = '<div class="dd"><button class="usr" data-act="menu" data-m="user" aria-haspopup="true" aria-expanded="' + (st.menu === 'user') + '">' + av(u.id, 'sm') + '<span class="name">' + esc(p.first || p.name) + '</span><span class="car">▾</span></button>' + (st.menu === 'user' ? '<div class="menu end" role="menu"><div class="who"><b>' + esc(p.name) + '</b><small>' + esc(p.title) + '</small></div>' + (u.role === 'analyst' ? '<button role="menuitem" data-act="nav" data-v="profile">הפרופיל שלי</button>' : '') + '<button role="menuitem" data-act="logout">יציאה</button></div>' : '') + '</div>';
+  return `<header class="top"><div class="in"><span class="logo"><i><svg width="60%" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2 3h12M4.500 8h7M7 13h2"/></svg></i>Deal Flow</span><nav class="tabs" aria-label="ניווט ראשי">${tabs}</nav>
+    <div class="me">${syncWarn}${umenu}</div></div></header>
+    <main class="main">${body}</main>`;
+}
+
+/* ---------- analyst: my startups ---------- */
+function mineView() {
+  const l = myStartups(); const u = st.user.id;
+  return `<div class="head"><div><h1>שלום ${esc(PEOPLE[u].first)}</h1><p class="muted">הסטארטאפים שאת/ה מוביל/ה (עריכה מלאה) וכאלה שאת/ה אנליסט/ית שני/ה בהם (צפייה וחוות דעת).</p></div><button class="btn pri" data-act="newTicket">+ פנייה חדשה</button></div>
+  <div class="grid3"><div class="kpi"><b>${l.length}</b><span>סטארטאפים שלי</span></div><div class="kpi ok"><b>${l.filter((s) => s.lead === u).length}</b><span>כמוביל/ה</span></div><div class="kpi"><b>${l.filter((s) => s.second === u).length}</b><span>כאנליסט/ית שני/ה</span></div><div class="kpi warn"><b>${T.filter((t) => t.by === u && t.st !== 'closed').length}</b><span>פניות פתוחות שלי</span></div></div>
+  <div class="grid">${l.map((s) => `<article class="card trk-${s.track}"><div class="head" style="gap:8px"><div style="min-width:0"><h3>${dot(s.light)} ${esc(s.name)}</h3><div class="sm muted">${esc(s.track)} · ${STAGES[s.stage]}</div></div>${role2(s, u)}</div>
+    <p class="sm" style="margin:8px 0">${esc(s.one)}</p><div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">${prog(s)}</div>
+    <dl><dt>שלב במסלול</dt><dd>${TLCUR[s.track][s.stage] + 1} מתוך ${TL[s.track].length}: ${TL[s.track][TLCUR[s.track][s.stage]]}</dd><dt>הצעד הבא</dt><dd>${esc((ITEMS.find((i) => !s.ticks.has(i[0])) || [0, 'הושלם'])[1])}</dd><dt>יעד</dt><dd>${s.due || '—'}</dd><dt>מוביל/ה</dt><dd>${s.lead ? PEOPLE[s.lead].name : '—'}</dd></dl>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn pri sm" data-act="open" data-id="${s.id}">פתיחה</button><button class="btn sm" data-act="newTicket" data-sid="${s.id}">פנייה על הסטארטאפ</button></div></article>`).join('')}</div>`;
+}
+
+/* ---------- analyst: startup page (private work) ---------- */
+const FKIND = { pitch: ['פיץ׳ דק', '📊'], research: ['מחקר מעמיק', '🔎'], prep: ['הכנה לפגישה', '📝'], other: ['אחר', '📎'] };
+const FILES = {
+  cul: [{ k: 'pitch', n: 'Cultiq-Pitch-Deck.pdf', src: 'קישור מהמאגר', at: '28.11', sz: '4.2MB' }, { k: 'research', n: 'מחקר-מעמיק-Cultiq.docx', src: 'AI · סעיף 14', at: '1.12', sz: '86KB' }, { k: 'prep', n: 'הכנה-לפגישה-שנייה.docx', src: 'AI · סעיף 5', at: '29.11', sz: '52KB' }, { k: 'other', n: 'תמלול-פגישה-ראשונה.txt', src: 'הועלה', at: '25.11', sz: '31KB' }],
+  soi: [{ k: 'pitch', n: 'Soilara-Deck.pdf', src: 'קישור מהיזמים', at: '20.11', sz: '3.1MB' }],
+};
+function filesView(s, lead) {
+  const fl = FILES[s.id] || [];
+  const tile = (k) => { const f = fl.find((x) => x.k === k); const [lbl, ic] = FKIND[k];
+    return '<div class="ftile ' + (f ? '' : 'empty') + '"><div class="fic">' + ic + '</div><b>' + lbl + '</b>' + (f ? '<span class="sm muted">' + '<bdi>'+esc(f.n)+'</bdi>' + '</span><span class="sm muted">' + f.at + ' · ' + esc(f.src) + '</span><div style="display:flex;gap:6px;margin-top:8px"><button class="btn pri sm" data-act="toast" data-m="הקובץ נפתח">פתיחה</button><button class="btn sm" data-act="toast" data-m="הקובץ ירד">הורדה</button></div>' : '<span class="sm muted">' + (k === 'pitch' ? 'יגיע מהמאגר כשהיזמים יצרפו' : 'עוד אין קובץ') + '</span>' + (lead && k !== 'pitch' ? '<div style="margin-top:8px"><button class="btn sm" data-act="toast" data-m="הדגמה: העלאה או יצירה עם AI">' + 'יצירה עם AI' + '</button></div>' : '')) + '</div>'; };
+  return '<div class="ftiles">' + ['pitch', 'research', 'prep'].map(tile).join('') + '</div><div class="card" style="margin-top:14px"><div class="head"><h3>כל הקבצים</h3>' + '' + '</div><div class="list">' + (fl.length ? fl.map((f) => '<div class="item"><span class="fic sm">' + FKIND[f.k][1] + '</span><div class="g"><b>' + '<bdi>'+esc(f.n)+'</bdi>' + '</b><span class="sm muted">' + FKIND[f.k][0] + ' · ' + esc(f.src) + ' · ' + f.at + ' · ' + f.sz + '</span></div><button class="btn sm" data-act="toast" data-m="הקובץ נפתח">פתיחה</button></div>').join('') : '<p class="muted">עוד אין קבצים.</p>') + '</div><p class="sm muted" style="margin-top:8px">מסמכי AI נשמרים כאן אחרי אישור. פיץ׳ שהיזמים צירפו בהרשמה במאגר מגיע לכאן בסנכרון.</p></div>';
+}
+function startupView() {
+  const s = sById(st.param); if (!s || !mine(s)) return '<p>אין גישה.</p>'; const lead = s.lead === st.user.id;
+  const tabs = [['ov', 'סקירה וטיוטה'], ['cl', 'צ׳קליסט'], ['fl', 'קבצים'], ['lt', 'טופס רמזור']].concat([['ac', 'פעילות']]);
+  let body = '';
+  const next = ITEMS.find((i) => !s.ticks.has(i[0]));
+  if (st.tab === 'ov') {
+    const opCard = lead
+      ? (s.op ? `<div class="card"><h3>חוות דעת אנליסט שני</h3><p class="sm muted" style="margin-bottom:6px">${s.second ? PEOPLE[s.second].name : ''}. גלויה לך, לגלית ולעמית.</p><p>${esc(s.op)}</p></div>` : `<div class="card"><h3>חוות דעת אנליסט שני</h3><p class="sm muted">${s.second ? PEOPLE[s.second].first + ' עוד לא כתב/ה חוות דעת.' : 'עוד אין אנליסט שני בסטארטאפ.'}</p></div>`)
+      : `<div class="card"><h3>חוות הדעת שלי כאנליסט/ית שני/ה</h3><p class="sm muted" style="margin-bottom:8px">זה המקום היחיד שבו את/ה כותב/ת בסטארטאפ הזה. המוביל, גלית ועמית קוראים.</p><textarea class="inp" id="op" style="min-height:130px" placeholder="התרשמות, שאלות, מה הייתי בודק...">${esc(s.op || '')}</textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="btn pri sm" data-act="saveop" data-sid="${s.id}">שמירה</button></div></div>`;
+    const about = `<div class="card"><h3>על הסטארטאפ</h3><p class="sm" style="margin-bottom:10px">${esc(s.one)}</p><dl><dt>מסלול</dt><dd>${esc(s.track)}</dd><dt>שלב</dt><dd>${STAGES[s.stage]}</dd><dt>רמזור</dt><dd>${dot(s.light)} ${lightName[s.light]}</dd><dt>מוביל/ה</dt><dd>${PEOPLE[s.lead].name}</dd><dt>אנליסט/ית שני/ה</dt><dd>${s.second ? PEOPLE[s.second].name : '—'}</dd></dl></div>`;
+    body = lead
+      ? `<div class="grid"><div class="card"><h3>הצעד הבא: ${next ? esc(next[1]) : 'הושלם'}</h3><p class="sm muted" style="margin-bottom:8px">טיוטה של מערכת ה-AI. תמיד טיוטה, ואת/ה מחליט/ה מה נשלח.</p><textarea class="inp" id="draft" style="min-height:150px">${esc(s.draft)}</textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="btn pri sm" data-act="toast" data-m="הטיוטה נשמרה">שמירה</button><button class="btn sm" data-act="toast" data-m="הועתק ללוח">העתקה</button></div></div>${about}${opCard}</div>
+    <div class="lock">🔒 הטיוטות, הפתקים והצ׳קליסט האלה שלך. האנליסט השני רואה את הצ׳קליסט ואת הרמזור בקריאה בלבד. גלית רואה התקדמות וסיכום, בלי הטיוטות.</div>`
+      : `<div class="grid">${opCard}${about}</div>
+    <div class="lock">🔒 את/ה אנליסט/ית שני/ה בסטארטאפ הזה: צפייה בצ׳קליסט ובטופס הרמזור, וכתיבה בחוות הדעת בלבד. הטיוטות והפתקים של ${PEOPLE[s.lead].first} לא מוצגים.</div>`;
+  }
+  if (st.tab === 'cl') {
+    const tl = TL[s.track], cur = TLCUR[s.track][s.stage];
+    const rg = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+    const SM = s.track === 'Scale' ? [rg(1, 4), rg(5, 14), rg(15, 19), null, rg(20, 23), null] : [rg(1, 4), rg(5, 14), [15, 23], null];
+    const shown = SM.filter(Boolean).flat(); const doneN = shown.filter((n) => s.ticks.has(n)).length;
+    const AUTO = { 1: 'שובץ אנליסט שני', 3: 'הפגישה נקבעה', 13: 'הטופס הוגש', 18: 'הפגישה התקיימה' };
+    const D = { 2: ['נוסח מוכן לעריכה ולשליחה על ידך', 'פתיחת הנוסח'], 3: ['קביעה מול היזמים לפי הזמינות המשותפת', 'לתיאום פגישות', 'sched'], 5: ['מחקר על הסטארטאפ והכנת שאלות לפגישה'], 6: ['בדיקה שהיזמים שלחו את החומרים'], 7: ['עותק של מצגת הפתיחה מארגז הכלים', 'פתיחת התבנית'], 13: ['מילוי טופס הרמזור אחרי הפגישה', 'פתיחת הטופס', 'lt'], 15: ['מייל אחרי הפגישה עם השאלות שנשארו פתוחות'], 16: ['קביעה מול היזמים', 'לתיאום פגישות', 'sched'] };
+    const range = (r) => (r ? ITEMS.filter(([n]) => r.includes(n)) : []);
+    const curR = SM[cur] ? range(SM[cur]) : [];
+    const nx = (curR.find(([n]) => !s.ticks.has(n)) || [])[0];
+    const task = ([n, t]) => {
+      const done = s.ticks.has(n); const auto = AUTO[n] || (AIX[n] && done); const d = D[n];
+      const btn = !done ? (lead && AIX[n] ? '<button type="button" class="aichip" data-act="ai" data-sid="' + s.id + '" data-k="' + n + '">✦ ' + (n === 13 ? 'בריף לפני הטופס' : 'יצירה עם AI') + '</button>' : '') + (d && d[1] ? (d[2] === 'sched' ? '<button class="btn sm" data-act="nav" data-v="sched">' + d[1] + '</button>' : d[2] === 'lt' ? '<button class="btn sm" data-act="tab" data-t="lt">' + d[1] + '</button>' : '<button class="btn sm" data-act="toast" data-m="הדגמה: ' + d[1] + '">' + d[1] + '</button>') : '') : '';
+      return '<div class="tk ' + (done ? 'done' : '') + (n === nx ? ' next' : '') + '">' + (auto ? '<span class="tkauto">' + (done ? '✓' : '○') + '</span>' : '<input type="checkbox" ' + (lead ? '' : 'disabled') + ' data-chg="tick" data-sid="' + s.id + '" data-n="' + n + '" ' + (done ? 'checked' : '') + '>') + '<div class="tkb"><div>' + (n === nx ? '<span class="nxt">הצעד הבא</span>' : '') + esc(t) + (auto && done ? ' <span class="autotag">אוטומטי · ' + (AUTO[n] || 'המסמך נשמר') + '</span>' : '') + '</div>' + (d && !done ? '<div class="sm muted">' + d[0] + '</div>' : '') + '</div>' + btn + '</div>';
+    };
+    const stages = tl.map((nm, i) => { const it = range(SM[i]); const dn = it.filter(([n]) => s.ticks.has(n)).length; const full = it.length && dn === it.length; const open = i === cur || (st.cgo && st.cgo[i]);
+      const cls = full ? 'full' : i === cur ? 'cur' : i < cur ? 'past' : '';
+      return '<div class="vs ' + cls + '"><div class="vsn">' + (full ? '✓' : i + 1) + '</div><div class="vsb"><button class="vsh" data-act="cgrp" data-g="' + i + '"><b>' + nm + '</b>' + (i === cur ? chip('כאן עכשיו', 'ok') : '') + '<span class="sm muted" style="margin-inline-start:auto">' + (it.length ? dn + ' מתוך ' + it.length : 'אין משימות במערכת') + '</span>' + (it.length ? '<span class="mini"><i style="width:' + Math.round((dn / it.length) * 100) + '%"></i></span>' : '') + (it.length ? '<span class="car">' + (open ? '▴' : '▾') + '</span>' : '') + '</button>' + (open && it.length ? '<div class="vst">' + it.map(task).join('') + '</div>' : '') + '</div></div>'; }).join('');
+    body = '<div class="card vcard"><div class="vhead"><div><h3>מסלול ' + esc(s.track) + '</h3><p class="sm muted">' + doneN + ' מתוך ' + shown.length + ' משימות. משימות שהמערכת יודעת עליהן מסומנות לבד.</p></div><div style="flex:1;min-width:240px;max-width:420px;display:flex;align-items:center;gap:10px">' + prog(s) + '</div></div><div class="vtl">' + stages + '</div></div>' + (lead ? aiPanel(s) : '');
+  }
+  if (st.tab === 'lt') body = ltForm(s, lead);
+  if (st.tab === 'fl') body = filesView(s, lead);
+  if (st.tab === 'ac') body = `<div class="card"><h3>פעילות אחרונה</h3><div class="list"><div class="item"><div class="g"><b>סומן סעיף בצ׳קליסט</b><span class="sm muted">${PEOPLE[s.lead].first} · לפני ${s.idle} ימים</span></div></div><div class="item"><div class="g"><b>נשלח מייל ליזמים</b><span class="sm muted">${PEOPLE[s.lead].first} · לפני ${s.idle + 3} ימים</span></div></div><div class="item"><div class="g"><b>הסטארטאפ שובץ</b><span class="sm muted">שיבוץ מהמאגר</span></div></div></div></div>`;
+  return `<div class="head"><div><button class="link sm" data-act="nav" data-v="mine">→ חזרה לסטארטאפים שלי</button><h1 style="margin-top:6px">${dot(s.light)} ${esc(s.name)}</h1><p class="muted">${esc(s.track)} · ${STAGES[s.stage]} · ${role2(s, st.user.id)}</p></div><button class="btn" data-act="newTicket" data-sid="${s.id}">פנייה על הסטארטאפ</button></div>
+  ${st.tab === 'cl' ? '' : timeline(s)}<div class="subtabs" style="margin-top:12px">${tabs.map(([k, l]) => `<button class="${st.tab === k ? 'on' : ''}" data-act="tab" data-t="${k}">${l}</button>`).join('')}</div>${body}`;
+}
+
+/* ---------- all startups (read-only for everyone) ---------- */
+function allView() {
+  const u = st.user; const q = st.filt;
+  const rows = S.filter((s) => !q || s.name.toLowerCase().includes(q.toLowerCase()) || STAGES[s.stage].includes(q));
+  return `<div class="head"><div><h1>כל הסטארטאפים</h1><p class="muted">רשימה לקריאה בלבד. אנליסט רואה פרטים יבשים, ורמזור רק בסטארטאפים שלו. טיוטות, צ׳קליסט ופתקים לא מוצגים.</p></div><label class="field" style="min-width:220px">חיפוש<input class="inp" data-chg="filt" value="${esc(q)}" placeholder="שם או שלב"></label></div>
+  <div class="card tw" style="padding:0"><table><thead><tr><th>סטארטאפ</th><th>מסלול</th><th>שלב</th><th>אנליסטים</th><th>רמזור</th><th></th></tr></thead><tbody>${rows.map((s) => `<tr><td><b>${esc(s.name)}</b>${u.role === 'analyst' && mine(s) ? ' ' + chip('שלי', 'ok') : ''}<div class="sm muted">${esc(s.one)}</div></td><td>${esc(s.track)}</td><td>${STAGES[s.stage]}</td><td>${people(s)}</td><td>${seeLight(s) ? dot(s.light) + ' ' + lightName[s.light] : '<span class="muted">—</span>'}</td><td><button class="btn sm" data-act="summary" data-id="${s.id}">${u.role === 'analyst' && mine(s) ? 'פתיחה' : 'פרטים'}</button></td></tr>`).join('')}</tbody></table></div>
+  ${u.role === 'analyst' ? '<div class="lock">🔒 את הרמזור והעבודה הפרטית של סטארטאפ שאינו שלך השרת לא שולח אליך בכלל, גם אם מנסים לפתוח כתובת ידנית.</div>' : ''}`;
+}
+
+/* ---------- manager overview ---------- */
+function overview() {
+  const flagged = S.filter((s) => flagsOf(s).length).sort((a, b) => rank(b) - rank(a));
+  const done = S.reduce((n, s) => n + s.ticks.size, 0), tot = S.length * ITEMS.length;
+  const openT = T.filter((t) => t.st !== 'closed').sort((a, b) => URGR[b.urg] - URGR[a.urg] || b.id - a.id);
+  const stageRows = Object.keys(STAGES).map((k) => [STAGES[k], S.filter((s) => s.stage === k).length]).filter((r) => r[1]);
+  const lc = ['G', 'O', 'R', ''].map((k) => [k, S.filter((s) => s.light === k).length]);
+  const col = { G: 'var(--ok)', O: '#d99a1c', R: 'var(--bad)', '': 'var(--line2)' };
+  return `<div class="head"><div><h1>סקירת הדיל-פלואו</h1><p class="muted">שלום גלית. קודם מה שדורש טיפול, אחר כך התמונה הכללית. אפשר לראות התקדמות וסיכומים, בלי הטיוטות של האנליסטים.</p></div>
+    <label class="field setting">הגדרה: ימים בלי פעילות כדי להיחשב תקוע<input class="inp" type="number" min="1" max="60" value="${st.stuck}" data-chg="stuck"></label></div>
+  <div class="grid3"><div class="kpi bad"><b>${flagged.length}</b><span>סטארטאפים לטיפול</span></div><div class="kpi warn"><b>${openT.length}</b><span>פניות פתוחות</span></div><div class="kpi"><b>${S.length}</b><span>סטארטאפים</span></div><div class="kpi ok"><b>${Math.round((done / tot) * 100)}%</b><span>התקדמות בצ׳קליסטים</span></div></div>
+  <section class="card"><h3>לטיפול עכשיו</h3>${flagged.length ? `<div class="list">${flagged.map((s) => `<div class="item">${dot(s.light)}<div class="g"><button class="link" data-act="summary" data-id="${s.id}">${esc(s.name)}</button><span class="sm muted">${people(s)} · ${STAGES[s.stage]}</span></div><div>${flagChips(s)}</div><button class="btn sm" data-act="summary" data-id="${s.id}">סיכום</button></div>`).join('')}</div>` : '<p class="muted">אין כרגע דברים דחופים.</p>'}</section>
+  <div class="grid"><section class="card"><h3>פניות פתוחות</h3><div class="list">${openT.length ? openT.map((t) => `<div class="item"><div class="g"><button class="link" data-act="ticket" data-id="${t.id}">${esc(t.subject)}</button><span class="sm muted">${PEOPLE[t.by].first}${t.sid ? ' · ' + esc(sById(t.sid).name) : ''} · ${esc(catName(t.cat))}</span></div>${urgChip(t)}${chip(STAT[t.st], t.st === 'open' ? 'warn' : 'info')}${t.esc ? chip('אצל עמית', 'info') : ''}</div>`).join('') : '<p class="muted">אין פניות פתוחות.</p>'}</div></section>
+  <section class="card"><h3>רמזורים</h3><div class="stack" role="img" aria-label="התפלגות רמזורים">${lc.filter((x) => x[1]).map(([k, n]) => `<i style="flex:${n};background:${col[k]}"></i>`).join('')}</div><div style="display:flex;gap:14px;flex-wrap:wrap" class="sm">${lc.map(([k, n]) => `<span>${dot(k)} ${lightName[k]} <b>${n}</b></span>`).join('')}</div>
+   <h3 style="margin:18px 0 8px">לפי שלב</h3><div class="bars">${stageRows.map(([l, n]) => `<div class="bar"><span class="l">${l}</span><span class="t"><i style="width:${(n / S.length) * 100}%"></i></span><b>${n}</b></div>`).join('')}</div></section></div>
+  <section class="card"><h3>האנליסטים</h3><div class="tw"><table><thead><tr><th>אנליסט/ית</th><th>מוביל/ה</th><th>שני/ה</th><th>התקדמות ממוצעת</th></tr></thead><tbody>${['hila', 'itay', 'roni'].map((id) => { const l = S.filter((s) => s.lead === id), sc = S.filter((s) => s.second === id); const a = l.concat(sc); const avg = a.length ? Math.round(a.reduce((n, s) => n + pct(s), 0) / a.length) : 0; return `<tr><td><span style="display:inline-flex;gap:8px;align-items:center">${av(id, 'sm')}<b>${PEOPLE[id].name}</b></span></td><td>${l.length}</td><td>${sc.length}</td><td><span class="prog"><i style="width:${avg}%"></i></span> <span class="sm muted">${avg}%</span></td></tr>`; }).join('')}</tbody></table></div></section>
+  <div class="lock">🔒 אין כפתור "כניסה לסביבת העבודה של אנליסט". התוכן שהאנליסטים כותבים נשאר שלהם, ואת לא צריכה לאשר כל פעולה.</div>`;
+}
+
+/* ---------- המאגר sync, semester cycle, analysts directory ---------- */
+function syncCard() {
+  const nfree = S.filter((s) => !s.lead).length; const fail = st.syncFail;
+  return `<section class="card ${fail ? 'bad' : ''}"><div class="head" style="gap:10px"><div style="flex:1;min-width:260px"><h3>סנכרון מהמאגר</h3>
+  <p class="sm muted">${fail ? 'הסנכרון האחרון נכשל ב-14:20: המאגר לא ענה. המערכת ממשיכה לעבוד עם הנתונים האחרונים, ויש ניסיון חוזר כל 10 דקות.' : 'סטארטאפ שנרשם במאגר מגיע לכאן אוטומטית. בדיקה כל 10 דקות, רק רשומות חדשות או שהשתנו. הובלה ושלב שנערכו כאן לא נדרסים.'}</p></div>
+  ${fail ? chip('כשל בסנכרון', 'warn') : chip('תקין', 'ok')}<span class="sm muted">עודכן ${st.syncAt}</span><button class="btn sm" data-act="syncnow">סנכרן עכשיו</button></div>
+  ${!fail && nfree ? `<div class="item" style="margin-top:10px">${chip('חדש', 'info')}<div class="g"><b>${nfree} סטארטאפים חדשים סונכרנו מהמאגר</b><span class="sm muted">ממתינים לשיבוץ מוביל.</span></div><button class="btn sm" data-act="nav" data-v="requests">לבקשות הובלה</button></div>` : ''}
+  <p class="sm" style="margin-top:8px"><button class="link sm" data-act="syncfail">${fail ? 'הדגמה: חזרה למצב תקין' : 'הדגמה: איך נראה כשל'}</button></p></section>`;
+}
+const CY = ['סקירה', 'ייצוא למאגר', 'אישור וארכוב', 'סמסטר חדש', 'צוות אנליסטים'];
+function cycleView() {
+  const n = st.cy || 1;
+  const stepper = '<ol class="steps">' + CY.map((l, i) => `<li class="${i + 1 === n ? 'on' : i + 1 < n ? 'done' : ''}"><span>${i + 1 < n ? '✓' : i + 1}</span>${l}</li>`).join('') + '</ol>';
+  const nav2 = (back, next, label) => `<div style="display:flex;gap:8px;margin-top:14px">${back ? `<button class="btn" data-act="cystep" data-n="${back}">חזרה</button>` : ''}${next ? `<button class="btn pri" data-act="cystep" data-n="${next}">${label || 'המשך'}</button>` : ''}</div>`;
+  let body = '';
+  if (n === 1) {
+    const opts = ['עלה לשלב הבא', 'נדחה', 'בהמתנה', 'הושלם'];
+    body = `<section class="card"><h3>שלב 1: סקירה לפני סגירת הסמסטר</h3><p class="sm muted" style="margin-bottom:8px">לכל סטארטאפ נקבעת החלטה סופית. מה שמסומן "חסר" לא חוסם, אבל כדאי להשלים לפני הייצוא.</p><div class="tw"><table><thead><tr><th>סטארטאפ</th><th>שלב נוכחי</th><th>רמזור</th><th>התקדמות</th><th>החלטה סופית</th></tr></thead><tbody>${S.filter((s) => s.lead).map((s) => `<tr><td><b>${esc(s.name)}</b></td><td>${STAGES[s.stage]}</td><td>${dot(s.light)}</td><td>${pct(s) < 100 ? chip('חסר', 'warn') + ' ' : ''}<span class="sm muted">${pct(s)}%</span></td><td><select class="inp" style="width:auto">${opts.map((o) => `<option ${(s.stage === 'hold' && o === 'בהמתנה') || (s.stage === 'ic' && o === 'עלה לשלב הבא') ? 'selected' : ''}>${o}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>${nav2(0, 2)}</section>`;
+  } else if (n === 2) {
+    const rows = [['סטטוס סופי והחלטות לכל סטארטאפ', S.filter((s) => s.lead).length + ' רשומות'], ['טפסי רמזור וחוות דעת אנליסט שני', S.filter((s) => s.light).length + ' טפסים'], ['סיכומי מסמכי מחקר ופגישות', '12 סיכומים'], ['התקדמות ושיבוצים', S.filter((s) => s.lead).length + ' סטארטאפים']];
+    body = `<section class="card"><h3>שלב 2: ייצוא למאגר</h3><p class="sm muted" style="margin-bottom:8px">המאגר הוא מקום השמירה הקבוע. בסוף הסמסטר הדברים החשובים נשמרים בו. כל רשומה מזוהה לפי מזהה המאגר, ולכן ייצוא חוזר לא יוצר כפילויות.</p><div class="list">${rows.map((r) => `<div class="item"><div class="g"><b>${r[0]}</b><span class="sm muted">${r[1]}</span></div>${st.cyExp ? chip('נכתב', 'ok') : chip('מוכן', 'info')}</div>`).join('')}</div>
+    <div class="lock" style="margin-top:12px">⚠ כתיבה למאגר דורשת הרשאה. בלי הרשאה הייצוא יוצר דוח להורדה.</div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn pri" data-act="cyexp">ייצוא למאגר</button><button class="btn" data-act="toast" data-m="הדוח ירד כקובץ CSV">הורדת דוח</button></div>${st.cyExp ? `<p class="sm" style="margin-top:8px;color:var(--ok)">נכתבו ${S.filter((s) => s.lead).length + 12 + S.filter((s) => s.light).length + 4} רשומות. אין כפילויות.</p>` : ''}${nav2(1, 3)}</section>`;
+  } else if (n === 3) {
+    body = `<section class="card"><h3>שלב 3: אישור וארכוב</h3><p style="margin-bottom:10px">לא נמחק דבר. הסמסטר עובר לארכיון לקריאה בלבד, אפשר לשחזר, והמידע החשוב כבר שמור במאגר.</p><div class="list"><div class="item"><div class="g"><b>נשמר בארכיון הסמסטר</b><span class="sm muted">סטארטאפים, צ׳קליסטים, טפסי רמזור, מסמכים ופניות</span></div>${chip('לקריאה בלבד')}</div><div class="item"><div class="g"><b>הצוות הקודם</b><span class="sm muted">הפרופילים וההיסטוריה נשמרים. אין גישת כתיבה אחרי הסגירה.</span></div></div></div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" ${st.cyOk ? 'checked' : ''} data-chg="cyok"> אני מאשרת שהייצוא למאגר הושלם</label>${nav2(2, 4, 'ארכוב הסמסטר והמשך')}</section>`;
+  } else if (n === 4) {
+    const fr = S.filter((s) => !s.lead);
+    body = `<section class="card"><h3>שלב 4: פתיחת סמסטר חדש</h3><p class="sm muted" style="margin-bottom:8px">אין ייבוא ידני. סטארטאפים שנרשמו במאגר בתחילת הסמסטר מסונכרנים אוטומטית.</p><div class="item">${chip('מסונכרן', 'ok')}<div class="g"><b>${fr.length} סטארטאפים חדשים</b><span class="sm muted">${fr.map((s) => esc(s.name)).join(', ') || '—'} · עודכן ${st.syncAt}</span></div><button class="btn sm" data-act="syncnow">סנכרן עכשיו</button></div>
+    <div class="grid" style="margin-top:12px"><label class="field">תחילת סמסטר<input class="inp" type="date" value="2027-03-01"></label><label class="field">סיום סמסטר<input class="inp" type="date" value="2027-06-30"></label></div>${nav2(3, 5)}</section>`;
+  } else {
+    const t = st.cyTeam || 'same';
+    body = `<section class="card"><h3>שלב 5: צוות האנליסטים</h3><p class="sm muted" style="margin-bottom:8px">צוות האנליסטים מתחלף כל שנה ופועל שני סמסטרים. בין סמסטר א׳ לב׳ הצוות ממשיך, ובתחילת שנה חדשה מעלים רשימה חדשה.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pick ${t === 'same' ? 'on' : ''}" data-act="cyteam" data-t="same" style="flex:1;min-width:240px"><b>אותו צוות ממשיך</b><span class="sm muted">סמסטר ב׳ של אותה שנה, בלי עבודה נוספת</span></button><button class="pick ${t === 'new' ? 'on' : ''}" data-act="cyteam" data-t="new" style="flex:1;min-width:240px"><b>צוות חדש (תחילת שנה)</b><span class="sm muted">מעלים רשימה, והצוות הקודם עובר לארכיון</span></button></div>
+    ${t === 'new' ? '<div class="item" style="margin-top:12px"><div class="g"><b>העלאת רשימת אנליסטים</b><span class="sm muted">קובץ עם שם ומייל. הפרופיל ימולא על ידי האנליסט בכניסה הראשונה.</span></div><button class="btn sm" data-act="toast" data-m="הדגמה: הרשימה נטענת עם דוח התאמות">העלאת קובץ</button></div>' : ''}
+    <div class="tw" style="margin-top:12px"><table><thead><tr><th>אנליסט/ית</th><th>סטטוס בסמסטר החדש</th></tr></thead><tbody>${['hila', 'itay', 'roni'].map((id) => `<tr><td><span style="display:inline-flex;gap:8px;align-items:center">${av(id, 'sm')}<b>${PEOPLE[id].name}</b></span></td><td>${t === 'same' ? chip('ממשיך/ה', 'ok') : chip('עובר/ת לארכיון', '')}</td></tr>`).join('')}</tbody></table></div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" data-act="cystep" data-n="4">חזרה</button><button class="btn pri" data-act="toast" data-m="הסמסטר נפתח. הסטארטאפים החדשים ממתינים לשיבוץ">פתיחת הסמסטר</button></div></section>`;
+  }
+  return `<div class="head"><div><h1>מחזור סמסטר</h1><p class="muted">אשף מודרך לסגירת סמסטר ולפתיחת הבא. גלית מפעילה, ומנהל/ת מערכת עוזר/ת.</p></div></div>${stepper}${body}`;
+}
+function syncView() {
+  const rows = [['14:30', 'תקין', '2 חדשות, 1 עודכנה'], ['14:20', st.syncFail ? 'נכשל' : 'תקין', st.syncFail ? 'המאגר לא ענה' : 'ללא שינוי'], ['14:10', 'תקין', 'ללא שינוי'], ['14:00', 'תקין', '1 עודכנה']];
+  return '<div class="head"><div><h1>סנכרון המאגר</h1><p class="muted">מצב הקשר בין המערכת למאגר. גלית ומנהל/ת מערכת רואים ומפעילים.</p></div></div>' + syncCard() + '<section class="card" style="margin-top:12px"><h3>בדיקות אחרונות</h3><div class="tw"><table><thead><tr><th>שעה</th><th>תוצאה</th><th>פירוט</th></tr></thead><tbody>' + rows.map((r) => '<tr><td>' + r[0] + '</td><td>' + (r[1] === 'נכשל' ? chip(r[1], 'warn') : chip(r[1], 'ok')) + '</td><td>' + r[2] + '</td></tr>').join('') + '</tbody></table></div></section>';
+}
+const STG = { Scale: ['Application', 'First Meeting', 'Second Meeting', 'Demo evening', 'Committee', 'Decision'], Spark: ['Application', 'First Meeting', 'Team review', 'Team pitch'] };
+const rgn = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const STGI = { Scale: [rgn(1, 4), rgn(5, 14), rgn(15, 19), [], rgn(20, 23), []], Spark: [rgn(1, 4), rgn(5, 14), rgn(15, 23), []] };
+const MARK = { 1: 'אוטומטי: אנליסט שני שובץ', 3: 'אוטומטי: פגישה נקבעה', 13: 'אוטומטי: טופס רמזור הוגש', 18: 'אוטומטי: פגישה התקיימה', 5: 'אוטומטי: מסמך AI נשמר', 14: 'אוטומטי: מסמך AI נשמר', 15: 'אוטומטי: מסמך AI נשמר', 19: 'אוטומטי: מסמך AI נשמר' };
+const CFGLOG = [['גלית', 'שינתה את שיוך משימה 22 לשלב הוועדה', '2.12 · 10:15'], ['גלית', 'עדכנה ימי "תקוע" מ-5 ל-7', '29.11 · 09:02'], ['מנהל/ת מערכת', 'הוסיף/ה קטגוריית פנייה "תיקיות והרשאות"', '24.11 · 17:40']];
+function settingsView() {
+  const tab = st.stab || 'cl'; const trk = st.strk || 'Scale'; const si = st.ssi == null ? 1 : Math.min(st.ssi, STG[trk].length - 1);
+  const tabs = [['cl', 'צ׳קליסט ושלבים'], ['rules', 'דגלים ודדליינים'], ['tk', 'פניות ונוסחים'], ['users', 'משתמשים ותפקידים'], ['conn', '🔒 חיבורים'], ['log', '🔒 יומן ושחזור']];
+  let body = '';
+  if (tab === 'cl') {
+    const nums = STGI[trk][si] || []; const its = ITEMS.filter(([n]) => nums.includes(n));
+    body = '<section class="card"><div class="head"><h3>משימות לפי מסלול ושלב</h3><div class="subtabs">' + ['Scale', 'Spark'].map((k) => '<button class="' + (trk === k ? 'on' : '') + '" data-act="strk" data-t="' + k + '">' + k + '</button>').join('') + '</div></div>'
+      + '<div class="subtabs" style="margin:10px 0">' + STG[trk].map((nm, i) => '<button class="' + (si === i ? 'on' : '') + '" data-act="ssi" data-i="' + i + '">' + nm + ' (' + (STGI[trk][i] || []).length + ')</button>').join('') + '</div>'
+      + (its.length ? '<div class="tw"><table><thead><tr><th>משימה</th><th>שלב</th><th>אופן סימון</th><th></th></tr></thead><tbody>' + its.map(([n, t]) => '<tr><td><b>' + esc(t) + '</b></td><td><select class="inp" style="width:auto">' + STG[trk].map((x, i) => '<option ' + (i === si ? 'selected' : '') + '>' + x + '</option>').join('') + '</select></td><td><select class="inp" style="width:auto"><option ' + (MARK[n] ? '' : 'selected') + '>ידני</option>' + (MARK[n] ? '<option selected>' + MARK[n] + '</option>' : '') + '</select></td><td style="white-space:nowrap"><button class="btn sm" data-act="toast" data-m="הדגמה: הזזה למעלה">↑</button> <button class="btn sm" data-act="toast" data-m="הדגמה: הזזה למטה">↓</button> <button class="btn sm" data-act="toast" data-m="המשימה נארכבה. אפשר לשחזר">ארכוב</button></td></tr>').join('') + '</tbody></table></div>' : '<p class="muted">אין משימות בשלב הזה.</p>')
+      + '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn" data-act="toast" data-m="הדגמה: הוספת משימה">+ משימה לשלב</button><button class="btn pri" data-act="toast" data-m="השינוי נכנס לתוקף ונרשם ביומן">שמירה</button></div><p class="sm muted" style="margin-top:8px">משימה שהוסרה נארכבת, וסטארטאפים בעבודה שומרים את הסימונים שלהם. אופן הסימון האוטומטי נבחר מרשימה סגורה של אירועי מערכת.</p></section>';
+  } else if (tab === 'rules') {
+    body = '<div class="grid"><section class="card"><h3>דדליינים</h3><div class="list">' + [['ימים בלי פעילות כדי להיחשב תקוע', st.stuck, 'stuck'], ['טופס רמזור אחרי פגישה ראשונה (ימים)', 3, ''], ['מייל פולו-אפ אחרי פגישה (ימים)', 2, ''], ['קביעת פגישה שנייה (ימים)', 7, '']].map((r) => '<label class="item"><div class="g">' + r[0] + '</div><input class="inp" style="width:80px" type="number" value="' + r[1] + '" ' + (r[2] ? 'data-chg="stuck"' : '') + '></label>').join('') + '</div></section>'
+      + '<section class="card"><h3>דגלים בסקירה</h3><div class="list">' + ['תקוע', 'לא משובץ', 'רמזור אדום', 'פנייה חוסמת או פתוחה', 'צריך עזרה (פגישה בלי רמזור)'].map((f) => '<label class="item"><input type="checkbox" checked> <div class="g">' + f + '</div></label>').join('') + '</div></section></div><div style="margin-top:12px"><button class="btn pri" data-act="toast" data-m="השינוי נכנס לתוקף ונרשם ביומן">שמירה</button></div>';
+  } else if (tab === 'tk') {
+    body = '<div class="grid"><section class="card"><h3>קטגוריות פניות</h3><div class="list">' + ['תיאום פגישות', 'תיקיות והרשאות', 'טופס רמזור', 'בקשת עזרה', 'אחר / כללי'].map((c, i) => '<div class="item"><div class="g"><b>' + c + '</b></div>' + (i === 4 ? chip('קבוע') : '<button class="btn sm" data-act="toast" data-m="הדגמה: שינוי שם">שינוי שם</button><button class="btn sm" data-act="toast" data-m="הקטגוריה נארכבה">ארכוב</button>') + '</div>').join('') + '</div><button class="btn" style="margin-top:10px" data-act="toast" data-m="הדגמה: הוספת קטגוריה">+ קטגוריה</button></section>'
+      + '<section class="card"><h3>נוסחי מיילים</h3><p class="sm muted">נוסחי המיילים וההודעות נערכים במסך "ניהול תוכן", עם פרסום מיידי ויומן שינויים.</p><button class="btn" style="margin-top:10px" data-act="nav" data-v="content">לניהול תוכן</button></section></div>';
+  } else if (tab === 'users') {
+    const rows = [['hila', 'אנליסטית', 'ממשיכה'], ['itay', 'אנליסט', 'ממשיך'], ['roni', 'אנליסטית', 'ממשיכה'], ['galit', 'מנהלת', 'קבוע'], ['amit', 'מנכ״ל (צפייה)', 'קבוע']];
+    body = '<section class="card"><div class="head"><h3>משתמשים ותפקידים</h3><button class="btn" data-act="toast" data-m="הדגמה: הוספת משתמש לפי מייל">+ משתמש</button></div><div class="tw"><table><thead><tr><th>משתמש</th><th>תפקיד</th><th>הרשאת עריכת תוכן</th><th>סמסטר</th><th></th></tr></thead><tbody>' + rows.map((r) => '<tr><td><span style="display:inline-flex;gap:8px;align-items:center">' + av(r[0], 'sm') + '<b>' + PEOPLE[r[0]].name + '</b></span></td><td>' + r[1] + '</td><td><input type="checkbox" ' + (r[0] === 'galit' ? 'checked disabled' : '') + '></td><td>' + chip(r[2], r[2] === 'קבוע' ? '' : 'ok') + '</td><td><button class="btn sm" data-act="toast" data-m="הדגמה: שינוי תפקיד נרשם ביומן">שינוי תפקיד</button></td></tr>').join('') + '</tbody></table></div><p class="sm muted" style="margin-top:8px">גלית מנהלת משתמשים ותפקידים, ומנהל/ת המערכת עוזר/ת. אנליסט שעוזב עובר לארכיון: הפרופיל וההיסטוריה נשמרים, בלי גישה. כניסה היא רק עם חשבון הארגון מאושר.</p></section>';
+  } else if (tab === 'conn') {
+    body = '<section class="card"><h3>חיבורים והגדרות טכניות</h3><p class="muted" style="margin:6px 0 10px">מנהל/ת המערכת בלבד. גלית לא צריכה לגעת בזה.</p><div class="list">' + ['מיפוי שדות למאגר (טבלאות, שדות, הרשאת כתיבה)', 'תדירות הסנכרון (ברירת מחדל 10 דקות)', 'ספק AI, מפתחות ותקציב יומי', 'גיבויים ושמירת נתונים'].map((x) => '<div class="item"><div class="g">' + x + '</div>' + chip('מנהל/ת מערכת') + '</div>').join('') + '</div></section>';
+  } else {
+    body = '<section class="card"><h3>יומן פעולות ושחזור</h3><p class="muted" style="margin:6px 0 10px">מנהל/ת המערכת בלבד: יומן מלא של פעולות במערכת ושחזור נתונים מגיבוי.</p><div class="list">' + ['יומן פעולות מלא (כניסות, שינויי הרשאות, ייצוא למאגר)', 'שחזור נתונים מגיבוי'].map((x) => '<div class="item"><div class="g">' + x + '</div>' + chip('מנהל/ת מערכת') + '</div>').join('') + '</div></section>';
+  }
+  const hist = (tab === 'cl' || tab === 'rules' || tab === 'tk' || tab === 'users') ? '<section class="card" style="margin-top:12px"><h3>היסטוריית שינויים בהגדרות</h3><div class="list">' + CFGLOG.map((l) => '<div class="item"><div class="g"><b>' + esc(l[1]) + '</b><span class="sm muted">' + esc(l[0]) + ' · ' + l[2] + '</span></div><button class="btn sm" data-act="toast" data-m="הדגמה: הגרסה הקודמת שוחזרה">שחזור גרסה</button></div>').join('') + '</div></section>' : '';
+  return '<div class="head"><div><h1>הגדרות</h1><p class="muted">שינוי תצורה בלי קוד. כל שינוי נכנס לתוקף מיד, נרשם ביומן שינויים, ואפשר לשחזר גרסה קודמת.</p></div></div><div class="subtabs">' + tabs.map(([k, l]) => '<button class="' + (tab === k ? 'on' : '') + '" data-act="sstab" data-t="' + k + '">' + l + '</button>').join('') + '</div><div style="margin-top:12px">' + body + hist + '</div>';
+}
+function peopleView() {
+  const ids = ['hila', 'itay', 'roni'];
+  return `<div class="head"><div><h1>צוות האנליסטים</h1><p class="muted">הפרופילים של כל האנליסטים, גלויים לכולם. אפשר להוריד תמונת פרופיל ולהטמיע במצגת.</p></div></div>
+  <div class="grid">${ids.map((id) => { const p = PEOPLE[id]; return `<article class="card" style="display:flex;gap:14px;align-items:flex-start">${av(id, 'lg')}<div style="flex:1"><h3>${p.name}</h3><p class="sm muted">${p.title} · מחזור ${p.cohort}</p><p class="sm" style="margin-top:6px"><b>${p.study}</b> · ${p.deg}</p><p class="sm muted" style="margin-top:6px">${p.bio}</p><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" data-act="toast" data-m="התמונה ירדה כקובץ PNG להטמעה במצגת">הורדת תמונת פרופיל</button></div></div></article>`; }).join('')}</div>
+  <div class="lock">הפרופיל מציג תמונה, שם, לימודים, תואר ותיאור קצר. פרטי קשר מוצגים רק אם האנליסט בחר לשתף.</div>`;
+}
+
+/* ---------- tickets (shared view) ---------- */
+function ticketsView() {
+  const u = st.user; const list = visibleTickets().slice().sort((a, b) => URGR[b.urg] - URGR[a.urg] || b.id - a.id);
+  const t = list.find((x) => x.id === st.sel) || list[0];
+  const title = u.role === 'viewer' ? 'פניות שהועברו אליי' : u.role === 'manager' ? 'כל הפניות' : 'הפניות שלי';
+  return `<div class="head"><div><h1>${title}</h1><p class="muted">${u.role === 'analyst' ? 'פנייה מגיעה לגלית. היא יכולה להעביר אותה למנכ״ל.' : u.role === 'manager' ? 'את מטפלת, משנה סטטוס, ומעבירה לעמית מתי שצריך.' : 'פניות שגלית העבירה. צפייה בלבד.'}</p></div>${u.role === 'analyst' ? '<button class="btn pri" data-act="newTicket">+ פנייה חדשה</button>' : ''}</div>
+  <div class="split"><section class="card" style="padding:6px 8px">${list.length ? list.map((x) => `<button class="pick ${t && t.id === x.id ? 'on' : ''}" data-act="ticket" data-id="${x.id}"><b>${esc(x.subject)}</b><span class="sm muted">${PEOPLE[x.by].first} · ${esc(catName(x.cat))} · ${x.at}</span><div style="margin-top:4px">${urgChip(x)} ${chip(STAT[x.st], x.st === 'open' ? 'warn' : x.st === 'prog' ? 'info' : 'ok')} ${x.esc ? chip('אצל עמית', 'info') : ''}</div></button>`).join('') : '<p class="muted" style="padding:14px">אין פניות להצגה.</p>'}</section>
+  <section>${t ? ticketDetail(t) : ''}</section></div>`;
+}
+function ticketDetail(t) {
+  const u = st.user; const s = t.sid ? sById(t.sid) : null;
+  const who = (id) => (id === 'sys' ? 'מערכת' : PEOPLE[id].first);
+  const canAct = u.role === 'manager' || (u.role === 'analyst' && t.by === u.id);
+  return `<article class="card"><div class="head" style="gap:8px"><div><h2>${esc(t.subject)}</h2><div class="sm muted" style="margin-top:4px">נפתחה ע״י ${PEOPLE[t.by].name} · ${t.at}${s ? ' · סטארטאפ: ' : ''}${s ? `<button class="link" data-act="summary" data-id="${s.id}">${esc(s.name)}</button>` : ''}</div></div>${urgChip(t)}${chip(catName(t.cat))}${chip(STAT[t.st], t.st === 'open' ? 'warn' : t.st === 'prog' ? 'info' : 'ok')}${t.esc ? chip('הועברה למנכ״ל', 'info') : ''}</div>
+  <p style="margin:14px 0">${esc(t.desc)}</p><h3>תגובות</h3><div style="margin-top:10px">${t.cm.length ? t.cm.map((c) => `<div class="cm ${c.by === 'sys' ? 'sys' : ''}"><small>${who(c.by)} · ${c.at}</small>${esc(c.t)}</div>`).join('') : '<p class="sm muted">עוד אין תגובות.</p>'}</div>
+  ${canAct ? `<label class="field" style="margin-top:8px">תגובה חדשה<textarea class="inp" id="cmt" style="min-height:70px"></textarea></label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn pri" data-act="comment" data-id="${t.id}">שליחת תגובה</button>
+   ${u.role === 'manager' ? `<label class="field" style="flex-direction:row;align-items:center;gap:6px">סטטוס <select class="inp" style="width:auto" data-chg="status" data-id="${t.id}">${Object.entries(STAT).map(([k, l]) => `<option value="${k}" ${t.st === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>${t.esc ? '' : `<button class="btn danger" style="margin-inline-start:auto" data-act="escalate" data-id="${t.id}">העברה למנכ״ל (עמית)</button>`}`
+     : `<button class="btn" data-act="${t.st === 'closed' ? 'reopen' : 'close'}" data-id="${t.id}">${t.st === 'closed' ? 'פתיחה מחדש' : 'סגירת הפנייה'}</button>`}</div>`
+    : '<div class="lock" style="margin-top:12px">👁 תפקיד צפייה: אפשר לקרוא ולא לכתוב. את התגובה כותבים לגלית מחוץ למערכת.</div>'}</article>`;
+}
+
+/* ---------- profile and scheduling ---------- */
+function profile() {
+  const id = st.user.id; const p = PEOPLE[id]; const l = myStartups();
+  return `<div class="head"><div><h1>הפרופיל שלי</h1><p class="muted">הפרטים האלה גם נכנסים אוטומטית לשקף "נעים להכיר" במצגת הפגישה הראשונה.</p></div></div>
+  <section class="card" style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">${av(id, 'lg')}<div style="flex:1;min-width:240px"><h2>${p.name}</h2><p class="muted">${p.title} · מחזור ${p.cohort}</p><p style="margin-top:6px">${p.study} · ${p.deg}</p><p class="sm muted" style="margin-top:6px">${p.bio}</p></div><button class="btn" data-act="toast" data-m="עריכת פרופיל תיפתח עם כניסה אמיתית">עריכת פרופיל</button></section>
+  <div class="grid"><section class="card"><h3>הסטארטאפים שלי</h3><div class="list">${l.map((s) => `<div class="item"><div class="g"><b>${dot(s.light)} ${esc(s.name)}</b><span class="sm muted">${STAGES[s.stage]}</span></div>${role2(s, id)}<button class="btn sm" data-act="open" data-id="${s.id}">עריכה</button></div>`).join('')}</div></section>
+   <section class="card"><h3>כך זה נראה בשקף 2</h3><div style="border:1px solid var(--line2);border-radius:10px;padding:18px;background:linear-gradient(135deg,#e5efe9,#fff);display:flex;gap:14px;align-items:center">${av(id)}<div><b>${p.first}</b><div class="sm muted">${p.study}</div><div class="sm" style="color:var(--brand);font-weight:700">אנליסט/ית מוביל/ה</div></div></div>
+   <div class="lock" style="margin-top:12px">👁 הפרופיל גלוי לכל האנליסטים, לגלית ולעמית. כל אחד יכול להוריד את התמונה להטמעה במצגת.</div><button class="btn" style="margin-top:10px" data-act="toast" data-m="התמונה ירדה כקובץ PNG להטמעה במצגת">הורדת תמונת פרופיל</button></section></div>`;
+}
+const DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי']; const HRS = ['09:00', '11:00', '13:00', '15:00', '17:00'];
+function sched() {
+  const s = sById('cul');
+  return `<div class="head"><div><h1>תיאום פגישות</h1><p class="muted">ממלאים זמינות פעם בשבוע, והמערכת מתאימה אנליסט/ית שני/ה לכל פגישה. אין צורך להירשם לפגישות.</p></div></div>
+  <div class="hint">תזכורת שבועית: נא למלא זמינות לשבוע 6.12 עד 10.12, עד יום ראשון.</div>
+  <div class="grid"><section class="card"><h3>הזמינות שלי השבוע</h3><div class="avail" role="group" aria-label="שעות פנויות"><span></span>${DAYS.map((d) => `<b class="sm" style="text-align:center">${d}</b>`).join('')}${HRS.map((h, r) => `<span class="sm muted">${h}</span>${DAYS.map((d, c) => { const k = c + '-' + r; return `<button class="slot ${st.avail.has(k) ? 'on' : ''}" aria-pressed="${st.avail.has(k)}" aria-label="${d} ${h}" data-act="slot" data-k="${k}">${st.avail.has(k) ? '✓' : ''}</button>`; }).join('')}`).join('')}</div></section>
+  <section class="card"><h3>פגישה ראשונה · ${esc(s.name)}</h3><div class="item">${chip('התאמה', 'ok')}<div class="g"><b>התאמה אוטומטית: ${PEOPLE.roni.name}</b><span class="sm muted">פנויה בשלושה חלונות משותפים. שימשה כאנליסטית שנייה פעם אחת בחודש האחרון, הכי מעט מבין הפנויים.</span></div></div>
+   <p class="sm muted" style="margin:8px 0">זמנים שיוצעו ליזמים:</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">${chip('שלישי 11:00', 'ok')}${chip('רביעי 13:00', 'ok')}${chip('חמישי 09:00', 'ok')}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="toast" data-m="ההתאמה אושרה (בהדגמה אין שליחה אמיתית)">אישור ההתאמה</button><button class="btn" data-act="toast" data-m="בחירת אנליסט/ית אחר/ת (באב-הטיפוס)">בחירת אנליסט/ית אחר/ת</button></div></section></div>`;
+}
+
+
+const URG = { normal: ['רגיל', ''], urgent: ['דחוף', 'warn'], block: ['חוסם', 'bad'] };
+const URGR = { normal: 0, urgent: 1, block: 2 };
+const urgChip = (t) => (t.urg && t.urg !== 'normal' ? chip(URG[t.urg][0], URG[t.urg][1]) : '');
+const seeLight = (s) => st.user.role !== 'analyst' || mine(s);
+const TODAY = '3.12';
+const dnum = (d) => { const [a, b] = d.split('.').map(Number); return b * 40 + a; };
+const shift = (d, n) => { const [a, b] = d.split('.').map(Number); return `${a + n}.${b}`; };
+let REQS = [
+  { sid: 'cor', by: 'hila', note: 'מתעניינת בחיישנים ובתעשייה. עשיתי פרויקט גמר בתחום קרוב.' },
+  { sid: 'cor', by: 'roni', note: '' },
+  { sid: 'bil', by: 'itay', note: 'רקע בתשתיות תשלומים מהעבודה הקודמת.' },
+];
+const POSTS = [
+  { pin: true, who: 'גלית', d: '1.12', t: 'תזכורת: הפגישה הראשונה מתקיימת עד שבוע מהשיבוץ. אם יש עיכוב אצל היזמים, פתחו פנייה ואני אטפל.' },
+  { pin: false, who: 'רן (עדכון)', d: '2.12', t: 'נוספה תבנית חדשה לסיכום פגישה. היא מחכה בארגז הכלים.' },
+  { pin: false, who: 'גלית', d: '30.11', t: 'תבנית הסיכום עודכנה וקצרה יותר.' },
+];
+const FAQS = [
+  ['איך מציגים את הקרן בפגישה ראשונה?', 'משתמשים בשקפי הפתיחה: מי אנחנו ומה שני המסלולים. בסוף מסבירים ליזמים מה השלבים הבאים.'],
+  ['מה עושים אם היזמים לא עונים?', 'שולחים מייל תזכורת אחרי כמה ימים, ואם אין תשובה פותחים פנייה לגלית עם קישור לסטארטאפ.'],
+  ['מתי ממלאים טופס רמזור?', 'ביום הפגישה הראשונה או סמוך אליו, ולא יאוחר מיומיים. פגישה בלי רמזור מסמנת "צריך עזרה".'],
+  ['מי שולח מייל דחייה?', 'גלית בלבד. האנליסט מגיש המלצה, והיא מחליטה ושולחת.'],
+];
+const GUIDES = [['מדריך תהליך · Spark', 'שלבים 1 עד 3, פגישה אחת.'], ['מדריך תהליך · Scale', 'שלבים 1 עד 4, ושלב 5 אחרי אישור לוועדה.'], ['שאלות מומלצות לפגישה', 'מה לשאול ביזמים בפגישה ראשונה ושנייה.']];
+const load = (id) => S.filter((s) => s.lead === id).length;
+
+function tasksView() {
+  const u = st.user.id; const rows = [];
+  S.filter((s) => s.lead === u).forEach((s) => {
+    ITEMS.filter((i) => !s.ticks.has(i[0])).slice(0, 2).forEach((i, k) => {
+      const due = k === 0 ? (s.od || s.due) : shift(s.od || s.due, 3 + k);
+      rows.push({ t: i[1], s: s.name, due, kind: 'startup', hold: s.stage === 'hold' });
+    });
+  });
+  rows.push({ t: 'מילוי זמינות לשבוע הבא', s: 'תיאום פגישות', due: '6.12', kind: 'avail' });
+  st.personal.forEach((p) => rows.push({ t: p.t, s: 'אישית', due: p.due, kind: 'personal' }));
+  rows.sort((a, b) => dnum(a.due) - dnum(b.due));
+  const late = rows.filter((r) => dnum(r.due) < dnum(TODAY)).length, today = rows.filter((r) => r.due === TODAY).length;
+  const state = (r) => (dnum(r.due) < dnum(TODAY) ? chip(`באיחור · ${dnum(TODAY) - dnum(r.due)} ימים`, 'bad') : r.due === TODAY ? chip('להיום', 'warn') : chip('בזמן', 'ok'));
+  return `<div class="head"><div><h1>המשימות שלי</h1><p class="muted">משימות פתוחות מכל הסטארטאפים שאת/ה מוביל/ה, לפי תאריך יעד. תאריך היעד מחושב לפי הפגישה או השיבוץ. בסטארטאפ מושהה הדדליינים קפואים.</p></div></div>
+  <div class="grid3"><div class="kpi"><b>${rows.length}</b><span>משימות פתוחות</span></div><div class="kpi bad"><b>${late}</b><span>באיחור</span></div><div class="kpi warn"><b>${today}</b><span>להיום</span></div></div>
+  <section class="card tw" style="padding:0"><table><thead><tr><th style="width:44px"><span class="sr">בוצע</span></th><th>משימה</th><th>סטארטאפ</th><th>יעד</th><th>מצב</th></tr></thead><tbody>${rows.map((r) => `<tr><td><input type="checkbox" aria-label="סימון כבוצע: ${esc(r.t)}" data-chg="taskdone"></td><td><b>${esc(r.t)}</b></td><td>${r.kind === 'personal' ? chip('אישית') : esc(r.s)}</td><td>${r.due}</td><td>${state(r)}</td></tr>`).join('')}</tbody></table></section>
+  <section class="card"><h3>משימה אישית</h3><p class="sm muted" style="margin-bottom:8px">אפשר להוסיף משימות ופתקים פרטיים. הם לא משנים את משימות החובה, וגלית לא רואה אותם.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input class="inp" id="pt" style="flex:1;min-width:220px" placeholder="למשל: לקרוא על מתחרים"><button class="btn pri" data-act="addp">הוספה</button></div></section>`;
+}
+
+function openreqView() {
+  const u = st.user.id; const free = S.filter((s) => !s.lead);
+  return `<div class="head"><div><h1>סטארטאפים פתוחים לבקשה</h1><p class="muted">סטארטאפים שעוד אין להם מוביל. אפשר לבקש להוביל ולהוסיף נימוק קצר. גלית מחליטה ומשבצת.</p></div></div>
+  <div class="grid">${free.map((s) => { const mineReq = REQS.find((r) => r.sid === s.id && r.by === u); return `<article class="card"><div class="head" style="gap:8px"><div><h3>${esc(s.name)}</h3><div class="sm muted">${esc(s.track)} · נרשם במאגר</div></div>${mineReq ? chip('ביקשת להוביל', 'ok') : ''}</div>
+    <p class="sm" style="margin:8px 0 10px">${esc(s.one)}</p>${mineReq ? `<p class="sm muted">הנימוק שלך: ${esc(mineReq.note || 'ללא')}</p><button class="btn sm" style="margin-top:8px" data-act="unreq" data-id="${s.id}">ביטול הבקשה</button>`
+    : `<label class="field">נימוק (לא חובה)<textarea class="inp" id="rn-${s.id}" style="min-height:60px"></textarea></label><button class="btn pri sm" style="margin-top:8px" data-act="req" data-id="${s.id}">אני רוצה להוביל</button>`}</article>`; }).join('')}</div>
+  <div class="lock">🔒 את לא רואה מי עוד ביקש. ההחלטה אצל גלית, ואחרי שיבוץ כל המבקשים מקבלים הודעה.</div>`;
+}
+
+function requestsView() {
+  const free = S.filter((s) => !s.lead);
+  const who = ['hila', 'itay', 'roni'];
+  return `<div class="head"><div><h1>בקשות הובלה</h1><p class="muted">לכל סטארטאפ שאין לו מוביל: המבקשים והנימוק, וההמלצה לפי עומס נוכחי. אישור אחד משייך מוביל, פותח צ׳קליסט ומתחיל את הדדליינים.</p></div></div>
+  ${free.length ? `<div class="lock" style="margin-bottom:12px">↻ ${free.length} סטארטאפים חדשים סונכרנו מהמאגר וממתינים לשיבוץ. <button class="link sm" data-act="nav" data-v="sync">סטטוס הסנכרון</button></div>` : ''}
+  ${free.map((s) => { const rq = REQS.filter((r) => r.sid === s.id).sort((a, b) => load(a.by) - load(b.by)); return `<section class="card"><div class="head" style="gap:8px"><div><h3>${esc(s.name)}</h3><div class="sm muted">${esc(s.track)} · ${esc(s.one)}</div></div>${chip(`${rq.length} מבקשים`, rq.length ? 'info' : 'warn')}</div>
+    ${rq.length ? `<div class="list">${rq.map((r, i) => `<div class="item">${av(r.by, 'sm')}<div class="g"><b>${PEOPLE[r.by].name} ${i === 0 ? chip('המלצת המערכת', 'ok') : ''}</b><span class="sm muted">${load(r.by)} סטארטאפים כמוביל/ה כרגע${r.note ? ' · "' + esc(r.note) + '"' : ''}</span></div><button class="btn ${i === 0 ? 'pri' : ''} sm" data-act="approve" data-sid="${s.id}" data-by="${r.by}">אישור שיבוץ</button></div>`).join('')}</div>` : '<p class="muted" style="margin:8px 0">אין בקשות עדיין.</p>'}
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;border-top:1px solid var(--line);padding-top:12px"><span class="sm muted">שיבוץ אנליסט/ית שלא ביקש/ה:</span><select class="inp" id="as-${s.id}" style="width:auto">${who.map((id) => `<option value="${id}">${PEOPLE[id].name}</option>`).join('')}</select><button class="btn sm" data-act="assign" data-sid="${s.id}">שיבוץ</button></div></section>`; }).join('') || '<p class="muted">אין סטארטאפים ממתינים לשיבוץ.</p>'}
+  <div class="lock">הדירוג הוא עזר בלבד. המשקלים (עומס, איזון מסלולים, גיוון תחומים) יכוונו אחרי כמה שבועות שימוש.</div>`;
+}
+
+const CONTENT = [
+  { id: 1, tab: 'tools', t: 'מצגת פתיחה', kind: 'תבנית', by: 'גלית', at: '1.12', arch: false },
+  { id: 2, tab: 'tools', t: 'נוסחי מיילים', kind: 'תבנית', by: 'רן', at: '30.11', arch: false },
+  { id: 3, tab: 'tools', t: 'תבנית סיכום', kind: 'תבנית', by: 'גלית', at: '24.11', arch: false },
+  { id: 4, tab: 'tools', t: 'כלי חינמי: סורק קבצים (ישן)', kind: 'כלי חינמי', by: 'גלית', at: '10.11', arch: true },
+  { id: 5, tab: 'kb', t: 'איך מציגים את הקרן', kind: 'ידע', by: 'גלית', at: '2.12', arch: false },
+  { id: 6, tab: 'kb', t: 'דדליינים ונהלים', kind: 'ידע', by: 'רן', at: '25.11', arch: false },
+  { id: 7, tab: 'board', t: 'ההדרכה השבועית עברה ליום ג׳', kind: 'הודעה', by: 'גלית', at: '2.12', arch: false },
+];
+const CLOG = [['גלית', 'עדכנה את "מצגת פתיחה"', '1.12 · 09:40'], ['רן', 'עדכן את "נוסחי מיילים"', '30.11 · 16:05'], ['גלית', 'ארכבה את "כלי חינמי: סורק קבצים (ישן)"', '28.11 · 11:20'], ['רן', 'הוסיף את "דדליינים ונהלים"', '25.11 · 14:10']];
+function contentView() {
+  const ct = st.ct || 'tools'; const tabs = [['tools', 'ארגז כלים'], ['kb', 'מאגר ידע'], ['board', 'לוח הודעות']];
+  const rows = CONTENT.filter((c) => c.tab === ct);
+  const ed = st.cedit === 'new' ? { id: 'new', t: '', kind: 'תבנית' } : CONTENT.find((c) => c.id === st.cedit);
+  const list = rows.map((c) => '<div class="item"><div class="g"><b>' + esc(c.t) + '</b><span class="sm muted">' + esc(c.kind) + ' · עודכן על ידי ' + esc(c.by) + ', ' + c.at + '</span></div>' + (c.arch ? chip('בארכיון') : chip('מפורסם', 'ok')) + '<button class="btn sm" data-act="cedit" data-id="' + c.id + '">עריכה</button><button class="btn sm" data-act="carch" data-id="' + c.id + '">' + (c.arch ? 'שחזור' : 'ארכוב') + '</button></div>').join('');
+  const form = ed ? '<div class="card" style="margin-top:12px"><h3>' + (ed.id === 'new' ? 'פריט חדש' : 'עריכה: ' + esc(ed.t)) + '</h3><div class="grid"><label class="field">כותרת<input class="inp" value="' + esc(ed.t) + '"></label><label class="field">סוג<select class="inp">' + ['תבנית', 'תהליך', 'ידע', 'כלי חינמי', 'הודעה'].map((k) => '<option ' + (k === ed.kind ? 'selected' : '') + '>' + k + '</option>').join('') + '</select></label><label class="field">מסלול<select class="inp"><option>שני המסלולים</option><option>Scale</option><option>Spark</option></select></label></div><div class="field" style="margin-top:10px">קבצים מצורפים<div class="item" style="padding:6px 0"><span>📎 מצגת-פתיחה.pptx · 2.1MB</span><button class="btn sm" data-act="toast" data-m="הקובץ הוסר מהפריט">הסרה</button></div><button class="btn sm" style="align-self:flex-start" data-act="toast" data-m="הקובץ הועלה למערכת">העלאת קובץ</button></div><label class="field" style="margin-top:10px">תוכן<textarea class="inp" style="min-height:120px">' + esc(ed.id === 'new' ? '' : 'שלום, תודה על הפגישה. מצורפים הפרטים שביקשת…') + '</textarea></label><div style="display:flex;gap:8px;margin-top:10px"><button class="btn pri sm" data-act="csave">שמירה ופרסום מיידי</button><button class="btn sm" data-act="cedit" data-id="">ביטול</button></div><p class="sm muted" style="margin-top:8px">השינוי עולה מיד לאנליסטים ונרשם ביומן השינויים.</p></div>' : '';
+  return '<div class="head"><div><h1>ניהול תוכן</h1><p class="muted">ארגז הכלים, מאגר הידע ולוח ההודעות מנוהלים כאן. מורשים לערוך: גלית, רן ומנהל/ת מערכת. אנליסטים קוראים בלבד.</p></div><button class="btn pri" data-act="cedit" data-id="new">+ פריט חדש</button></div><div class="subtabs">' + tabs.map(([k, l]) => '<button class="' + (ct === k ? 'on' : '') + '" data-act="ctab" data-t="' + k + '">' + l + '</button>').join('') + '</div>'
+    + '<div class="grid" style="margin-top:12px;align-items:start"><div><section class="card"><h3>פריטים</h3><div class="list">' + list + '</div></section>' + form + '</div><section class="card"><h3>יומן שינויים</h3><div class="list">' + CLOG.map((l) => '<div class="item"><div class="g"><b>' + esc(l[1]) + '</b><span class="sm muted">' + esc(l[0]) + ' · ' + l[2] + '</span></div></div>').join('') + '</div><p class="sm muted" style="margin-top:8px">פריט שהוסר נארכב ואפשר לשחזר אותו.</p></section></div>';
+}
+function communityView() {
+  const u = st.user; const isM = u.role === 'manager';
+  const mineT = visibleTickets().slice().sort((a, b) => b.id - a.id).slice(0, 3);
+  return `<div class="head"><div><h1>${isM ? 'לוח הודעות' : 'קהילה וידע'}</h1><p class="muted">${isM ? 'הודעות לכל האנליסטים, ונעיצה של מה שחשוב. תשובה טובה לפנייה אפשר לשמור כשאלה נפוצה.' : 'הודעות מגלית ומרן, ומאגר ידע. שאלה? פותחים פנייה.'}</p></div></div>
+  ${isM ? `<section class="card"><h3>הודעה חדשה</h3><textarea class="inp" id="bp" style="min-height:64px"></textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="btn pri" data-act="post">פרסום</button></div></section>` : ''}
+  <section class="card"><h3>לוח הודעות</h3><div class="list">${POSTS.map((p) => `<div class="item"><div class="g"><b>${p.pin ? '📌 ' : ''}${esc(p.who)} <span class="sm muted">· ${p.d}</span></b><span>${esc(p.t)}</span></div>${p.pin ? chip('נעוץ', 'info') : ''}</div>`).join('')}</div></section>
+  <div class="grid"><section class="card"><h3>מאגר ידע</h3><div class="list">${GUIDES.map(([a, b]) => `<div class="item"><div class="g"><b>${a}</b><span class="sm muted">${b}</span></div><button class="btn sm" data-act="toast" data-m="${a} (בהדגמה אין פתיחה אמיתית)">פתיחה</button></div>`).join('')}</div></section>
+  <section class="card"><h3>שאלות נפוצות</h3>${FAQS.map(([q, a]) => `<details style="padding:6px 0;border-top:1px solid var(--line)"><summary style="cursor:pointer;font-weight:700">${esc(q)}</summary><p class="sm muted" style="margin-top:6px">${esc(a)}</p></details>`).join('')}</section></div>
+  ${u.role === 'analyst' ? `<section class="card"><h3>השאלות שלי</h3><div class="list">${mineT.map((t) => `<div class="item"><div class="g"><b>${esc(t.subject)}</b><span class="sm muted">${esc(catName(t.cat))} · ${t.at}</span></div>${urgChip(t)}${chip(STAT[t.st], t.st === 'open' ? 'warn' : t.st === 'prog' ? 'info' : 'ok')}</div>`).join('') || '<p class="muted">עוד לא שלחת פניות.</p>'}</div></section>
+  <div class="lock">🔒 הלוח לקריאה בלבד. אין תגובות ואין צ׳אט פנימי: שאלה עוברת בפנייה לגלית.</div>` : ''}`;
+}
+
+/* ---------- toolbox ---------- */
+function tools() {
+  const card = (ic, t, d, b, a, extra) => `<article class="card"><div style="display:flex;gap:12px;align-items:flex-start"><span class="av" style="background:var(--brand-soft);color:var(--brand);font-size:18px">${ic}</span><div style="flex:1;min-width:0"><h3>${t}</h3><p class="sm muted" style="margin:4px 0 10px">${d}</p><button class="btn sm" ${a}>${b}</button></div></div></article>`;
+  const T1 = (m) => `data-act="toast" data-m="${m} (בהדגמה אין פתיחה אמיתית)"`;
+  const grp = (t, sub, items) => `<section><h2>${t}</h2><p class="sm muted" style="margin:2px 0 10px">${sub}</p><div class="grid">${items.join('')}</div></section>`;
+  return `<div class="head"><div><h1>ארגז כלים</h1><p class="muted">כל מה שאנליסט צריך כדי לעבוד, במקום אחד: תבניות, תהליכים וידע. פחות לוגיסטיקה, יותר זמן לבחון סטארטאפים.</p></div></div>
+  ${grp('תבניות', 'מסמכים מוכנים לפי השלב בתהליך', [
+    card('▤', 'מצגת פתיחה', 'עותק של מצגת הפגישה הראשונה, עם הפרטים של הסטארטאפ ושקף "נעים להכיר" מהפרופיל.', 'יצירת עותק', T1('יצירת עותק')),
+    card('▥', 'תבנית סיכום', 'מבנה מוכן לסיכום, עם שאלות מנחות.', 'פתיחת התבנית', T1('פתיחת התבנית')),
+    card('✉', 'נוסחי מיילים', 'מייל פתיחה, מייל תודה ושלבים הבאים, ומייל פולו-אפ. כולם טיוטות: האנליסט עורך ושולח בעצמו.', 'לבחירת נוסח', T1('בחירת נוסח'))])}
+  ${grp('תהליכים', 'הכלים שכבר עובדים בתוך המערכת', [
+    card('◷', 'תיאום פגישות', 'סימון זמינות, מציאת אנליסט שני והצעת זמנים ליזמים.', 'פתיחה', 'data-act="nav" data-v="sched"'),
+    card('◉', 'טופס רמזור', 'הערכת סטארטאפ אחרי פגישה ראשונה. נפתח מדף הסטארטאפ, וצריך להיות ממולא תוך זמן קצר.', 'לסטארטאפים שלי', 'data-act="nav" data-v="mine"'),
+    card('?', 'בקשת עזרה', 'פנייה לגלית עם מעקב, במקום הודעה בקבוצה.', 'פנייה חדשה', 'data-act="newTicket"')])}
+  ${grp('ידע', 'מקום אחד למידע כללי, שימושי במיוחד לאנליסטים חדשים', [
+    card('i', 'שאלות נפוצות', 'איך מציגים את הקרן, דדליינים ונהלים.', 'פתיחה', T1('שאלות נפוצות')),
+    card('★', 'עדכונים', 'הודעות מרן ומצוות הניהול. אפשר לפנות אליו משם.', 'לעדכונים', T1('עדכונים'))])}
+  ${grp('כלים חינמיים', 'כלים שהצוות קיבל בתחילת השנה, כעזר לאנליסטים', [
+    card('+', 'רשימת הכלים', 'כאן יופיעו הכלים שהצוות בחר, עם הסבר קצר ומתי להשתמש בהם.', 'להצעת כלי', T1('הצעת כלי'))])}`;
+}
+
+/* ---------- modals ---------- */
+function modal() {
+  const m = st.modal; if (!m) return '';
+  let inner = '';
+  if (m.t === 'new') inner = `<div style="display:flex"><h2>פנייה חדשה</h2><button class="x" data-act="close" aria-label="סגירה">✕</button></div>
+    <label class="field">נושא<input class="inp" id="f-sub" maxlength="120"></label>
+    <div class="grid" style="gap:10px"><label class="field">קטגוריה<select class="inp" id="f-cat">${CATS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
+    <label class="field">סטארטאפ (לא חובה)<select class="inp" id="f-sid"><option value="">ללא</option>${S.map((s) => `<option value="${s.id}" ${m.sid === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label></div>
+    <label class="field">דחיפות<select class="inp" id="f-urg"><option value="normal">רגיל</option><option value="urgent">דחוף</option><option value="block">חוסם: אי אפשר להתקדם בלי תשובה</option></select></label><label class="field">תיאור<textarea class="inp" id="f-desc"></textarea></label><p class="sm muted" id="f-err" style="color:var(--bad)"></p>
+    <div style="display:flex;gap:8px"><button class="btn pri" data-act="send">שליחה לגלית</button><button class="btn" data-act="close">ביטול</button></div>`;
+  if (m.t === 'sum') {
+    const s = sById(m.id); const u = st.user; const can = u.role === 'analyst' && mine(s); const ts = T.filter((t) => t.sid === s.id && t.st !== 'closed' && (u.role === 'manager' || (u.role === 'analyst' && t.by === u.id)));
+    inner = `<div style="display:flex"><h2>${dot(s.light)} ${esc(s.name)}</h2><button class="x" data-act="close" aria-label="סגירה">✕</button></div><p>${esc(s.one)}</p><div>${u.role === 'manager' ? flagChips(s) : ''}</div>
+    <dl><dt>מסלול</dt><dd>${esc(s.track)}</dd><dt>שלב</dt><dd>${STAGES[s.stage]}</dd><dt>אנליסטים</dt><dd>${people(s)}</dd>${seeLight(s) ? `<dt>רמזור</dt><dd>${lightName[s.light]}</dd>` : ''}${s.op && u.role !== 'analyst' ? `<dt>חוות דעת אנליסט שני</dt><dd>${esc(s.op)}</dd>` : ''}
+    ${u.role === 'manager' ? `<dt>התקדמות</dt><dd class="pr">${prog(s)}<span class="sm muted">${s.ticks.size} מתוך ${ITEMS.length} סעיפים</span></dd><dt>פעילות אחרונה</dt><dd>לפני ${s.idle} ימים</dd><dt>יעד</dt><dd>${s.due || '—'}</dd>` : ''}</dl>
+    ${ts.length ? `<div><b class="sm">פניות פתוחות:</b>${ts.map((t) => `<div class="sm">• ${esc(t.subject)}</div>`).join('')}</div>` : ''}
+    ${can ? `<button class="btn pri" data-act="open" data-id="${s.id}">פתיחת דף העבודה</button>` : `<div class="lock">🔒 ${u.role === 'manager' ? 'טיוטות ופנים העבודה של האנליסט לא מוצגים. רק התקדמות, סטטוס וסיכום.' : 'פרטים יבשים בלבד. הרמזור, ההתכתבות והפתקים של הסטארטאפ אינם מוצגים.'}</div>`}`;
+  }
+  return `<div class="overlay" data-act="bg"><div class="modal" role="dialog" aria-modal="true">${inner}</div></div>`;
+}
+
+/* ---------- render ---------- */
+function render() {
+  const root = $('#root'); const u = st.user;
+  const banner = `<div class="banner"><b>הדגמה</b><span>כל השמות והנתונים בדויים · אפשר ללחוץ על הכל, ושום דבר לא נשמר</span><span class="sp">${u ? '<button data-act="reset">איפוס</button>' : ''}</span></div>`;
+  let body;
+  if (!u) body = st.signin ? signin() : login();
+  else {
+    const v = st.view;
+    const map = { mine: mineView, startup: startupView, all: allView, overview, tickets: ticketsView, profile, sched, tools, tasks: tasksView, openreq: openreqView, requests: requestsView, community: communityView, content: contentView, cycle: cycleView, people: peopleView, sync: syncView, settings: settingsView };
+    body = shell((map[v] || mineView)());
+  }
+  const keep = document.activeElement && document.activeElement.id;
+  root.innerHTML = banner + body + modal() + (st.toast ? `<div class="toast" role="status">${esc(st.toast)}</div>` : '');
+  if (keep) { const e = document.getElementById(keep); if (e) e.focus(); }
+}
+const toast = (m) => { st.toast = m; render(); clearTimeout(toast.t); toast.t = setTimeout(() => { st.toast = ''; render(); }, 2600); };
+document.addEventListener('click', (e) => { if (st.menu && !e.target.closest('.dd')) { st.menu = null; render(); } });
+const home = (role) => (role === 'analyst' ? 'mine' : role === 'manager' ? 'overview' : 'tickets');
+
+function act(a, d, el) {
+  const u = st.user;
+  switch (a) {
+    case 'login': { const role = d.id === 'galit' ? 'manager' : d.id === 'amit' ? 'viewer' : 'analyst'; st.user = { id: d.id, role }; st.view = home(role); st.sel = null; break; }
+    case 'logout': st.menu = null; st.user = null; st.signin = false; break;
+    case 'google': st.signin = false; break;
+    case 'syncnow': st.syncAt = 'הרגע'; st.syncFail = false; return toast('סונכרן: נבדקו רשומות חדשות ששונו, בלי כפילויות');
+    case 'syncfail': st.syncFail = !st.syncFail; break;
+    case 'cystep': st.cy = Number(d.n); window.scrollTo(0, 0); break;
+    case 'cyexp': st.cyExp = true; return toast('הדגמה: בייצוא אמיתי הנתונים נכתבים למאגר');
+    case 'cyteam': st.cyTeam = d.t; break;
+    case 'cgrp': st.cgo = st.cgo || {}; st.cgo[d.g] = !st.cgo[d.g]; break;
+    case 'sstab': st.stab = d.t; break;
+    case 'strk': st.strk = d.t; st.ssi = 1; break;
+    case 'ssi': st.ssi = Number(d.i); break;
+    case 'menu': st.menu = st.menu === d.m ? null : d.m; break;
+    case 'nav': st.menu = null; st.view = d.v; st.sel = null; window.scrollTo(0, 0); break;
+    case 'open': st.modal = null; st.view = 'startup'; st.param = d.id; st.tab = 'ov'; window.scrollTo(0, 0); break;
+    case 'tab': st.tab = d.t; break;
+    case 'ctab': st.ct = d.t; st.cedit = null; break;
+    case 'cedit': st.cedit = d.id ? (d.id === 'new' ? 'new' : Number(d.id)) : null; break;
+    case 'carch': { const c = CONTENT.find((x) => x.id === Number(d.id)); c.arch = !c.arch; CLOG.unshift(['גלית', (c.arch ? 'ארכבה את "' : 'שחזרה את "') + c.t + '"', 'עכשיו']); break; }
+    case 'csave': { st.cedit = null; CLOG.unshift(['גלית', 'עדכנה פריט', 'עכשיו']); return toast('השינוי פורסם ונרשם ביומן'); }
+    case 'ai': if (Number(d.k) === 13) { st.view = 'startup'; st.param = d.sid; st.tab = 'lt'; st.brief = true; st.ai = null; window.scrollTo(0, 0); } else st.ai = { sid: d.sid, k: d.k }; break;
+    case 'brief': st.brief = st.brief === false; break;
+    case 'sug': st.sug = !st.sug; break;
+    case 'light': { const s = sById(d.sid); s.light = d.l; break; }
+    case 'newTicket': st.modal = { t: 'new', sid: d.sid || '' }; break;
+    case 'summary': { const s = sById(d.id); if (u.role === 'analyst' && mine(s)) { st.view = 'startup'; st.param = s.id; st.tab = 'ov'; st.modal = null; } else st.modal = { t: 'sum', id: d.id }; break; }
+    case 'close': st.modal = null; break;
+    case 'bg': if (el === d.__bg) st.modal = null; return render();
+    case 'ticket': st.sel = Number(d.id); if (u.role !== 'analyst' && st.view !== 'tickets') st.view = 'tickets'; break;
+    case 'send': {
+      const sub = $('#f-sub').value.trim(), desc = $('#f-desc').value.trim();
+      if (!sub || !desc) { $('#f-err').textContent = 'צריך למלא נושא ותיאור.'; return; }
+      const t = { id: st.nextId++, subject: sub, desc, cat: $('#f-cat').value, st: 'open', sid: $('#f-sid').value, by: u.id, at: '2.12', esc: false, urg: $('#f-urg').value, cm: [] };
+      T.push(t); st.modal = null; st.view = 'tickets'; st.sel = t.id; st.toast = 'הפנייה נשלחה לגלית'; setTimeout(() => { st.toast = ''; render(); }, 2600); break;
+    }
+    case 'comment': { const v = $('#cmt').value.trim(); if (!v) return; T.find((x) => x.id === Number(d.id)).cm.push({ by: u.id, at: '2.12', t: v }); break; }
+    case 'escalate': { const t = T.find((x) => x.id === Number(d.id)); t.esc = true; if (t.st === 'closed') t.st = 'open'; t.cm.push({ by: 'sys', at: '2.12', t: 'הפנייה הועברה למנכ״ל (עמית).' }); st.toast = 'הפנייה הועברה לעמית. אפשר להיכנס כעמית ולראות אותה.'; setTimeout(() => { st.toast = ''; render(); }, 3200); break; }
+    case 'close_': break;
+    case 'reopen': T.find((x) => x.id === Number(d.id)).st = 'open'; break;
+    case 'slot': st.avail.has(d.k) ? st.avail.delete(d.k) : st.avail.add(d.k); break;
+    case 'saveop': { sById(d.sid).op = $('#op').value.trim(); return toast('חוות הדעת נשמרה'); }
+    case 'req': { REQS.push({ sid: d.id, by: u.id, note: ($('#rn-' + d.id) || {}).value || '' }); return toast('הבקשה נשלחה לגלית'); }
+    case 'unreq': REQS = REQS.filter((r) => !(r.sid === d.id && r.by === u.id)); break;
+    case 'approve': { const s = sById(d.sid); s.lead = d.by; s.idle = 0; REQS = REQS.filter((r) => r.sid !== d.sid); return toast('שובץ ל' + PEOPLE[d.by].first + '. הצ׳קליסט נפתח והדדליינים התחילו. שאר המבקשים קיבלו הודעה.'); }
+    case 'assign': { const s = sById(d.sid), by = $('#as-' + d.sid).value; s.lead = by; s.idle = 0; REQS = REQS.filter((r) => r.sid !== d.sid); return toast('שובץ ל' + PEOPLE[by].first); }
+    case 'addp': { const v = ($('#pt') || {}).value; if (v && v.trim()) st.personal.push({ t: v.trim(), due: '7.12' }); break; }
+    case 'post': { const v = ($('#bp') || {}).value; if (v && v.trim()) POSTS.unshift({ pin: false, who: 'גלית', d: '3.12', t: v.trim() }); break; }
+    case 'toast': return toast(d.m);
+    case 'reset': reset(); return;
+  }
+  if (a === 'close' && d.id) T.find((x) => x.id === Number(d.id)).st = 'closed';
+  render();
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act;
+  if (a === 'bg') { if (e.target !== b) return; st.modal = null; return render(); }
+  if (a === 'close' && b.dataset.id) { T.find((x) => x.id === Number(b.dataset.id)).st = 'closed'; return render(); }
+  act(a, b.dataset, b);
+});
+document.addEventListener('change', (e) => {
+  const c = e.target.closest('[data-chg]'); if (!c) return; const k = c.dataset.chg;
+  if (k === 'tick') { const s = sById(c.dataset.sid), n = Number(c.dataset.n); c.checked ? s.ticks.add(n) : s.ticks.delete(n); if (c.checked) s.idle = 0; }
+  if (k === 'cyok') st.cyOk = c.checked;
+  if (k === 'stuck') st.stuck = Math.max(1, Math.min(60, Number(c.value) || 7));
+  if (k === 'status') T.find((x) => x.id === Number(c.dataset.id)).st = c.value;
+  if (k === 'filt') { st.filt = c.value; render(); const i = document.querySelector('[data-chg="filt"]'); if (i) { i.focus(); i.setSelectionRange(c.value.length, c.value.length); } return; }
+  render();
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && st.modal) { st.modal = null; render(); } });
+const POOL = { S, T, CONTENT, CLOG, POSTS }, SNAP = structuredClone({ ...POOL, st, REQS });
+function reset(u) {
+  clearTimeout(toast.t); const f = structuredClone(SNAP);
+  for (const k in POOL) POOL[k].splice(0, POOL[k].length, ...f[k]);
+  REQS = f.REQS; for (const k in st) delete st[k]; Object.assign(st, f.st);
+  if (u) { st.user = { id: u, role: u === 'galit' ? 'manager' : 'analyst' }; st.view = home(st.user.role); st.param = null; st.tab = 'ov'; }
+  scrollTo(0, 0); render();
+}
+for (const u of ['hila', 'itay', 'galit']) { const b = document.createElement('button'); b.id = 'rs-' + u; b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); b.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;padding:0;border:0;pointer-events:none'; b.onclick = () => reset(u); document.body.append(b); }
+render();
+})();
+</script>
+<script>{/* guided tour: the page sends steps, a pointer performs them on the real controls */
+const cur=document.createElement("div");cur.popover="manual";cur.setAttribute("aria-hidden","true");cur.style.cssText="position:fixed;inset:auto;left:0;top:0;margin:0;padding:0;border:0;background:none;overflow:visible;width:26px;height:30px;pointer-events:none;color-scheme:light;transition:transform .65s cubic-bezier(.4,.1,.2,1)";cur.innerHTML='<svg width="26" height="30" viewBox="0 0 26 30" style="display:block;filter:drop-shadow(0 2px 4px #0007)"><path d="M3 2l19 14-9 1.4L8 26z" fill="#1b1917" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>';
+let run=0,x=innerWidth/2,y=innerHeight/2;const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,nap=t=>new Promise(r=>setTimeout(r,t));
+const find=s=>[...document.querySelectorAll(s)].find(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=="hidden");
+const center=el=>{const b=calm?"instant":"smooth";for(let p=el.parentElement;p&&p!==document.body&&p!==document.documentElement;p=p.parentElement){const c=getComputedStyle(p),a=el.getBoundingClientRect(),r=p.getBoundingClientRect(),h=/auto|scroll/.test(c.overflowX)&&p.scrollWidth>p.clientWidth+2,v=/auto|scroll/.test(c.overflowY)&&p.scrollHeight>p.clientHeight+2;if(h||v)p.scrollBy({left:h?a.left+a.width/2-r.left-r.width/2:0,top:v?a.top+a.height/2-r.top-r.height/2:0,behavior:b})}const a=el.getBoundingClientRect();if(a.top<90||a.bottom>innerHeight-70)scrollBy({top:a.top+Math.min(a.height,innerHeight-200)/2-innerHeight/2,behavior:b})};
+const tell=m=>parent.postMessage({tour:m},"*"),hide=()=>{try{cur.hidePopover()}catch{}};
+const stop=()=>{if(run>0){run=-run-1;hide();tell({end:1,stopped:1})}};let n=0;
+addEventListener("pointerdown",e=>{if(e.isTrusted)stop()},true);addEventListener("keydown",e=>{if(e.isTrusted)stop()},true);
+addEventListener("message",async e=>{if(e.source!==parent||!e.data)return;if(e.data.stop)return stop();if(!Array.isArray(e.data.steps))return;const me=run=++n;document.body.append(cur);
+for(const[i,s]of e.data.steps.entries()){if(run!==me)return;if(!s.quiet)tell({step:i,say:s.say});let el=find(s.on);for(let k=0;!el&&k<12;k++){await nap(80);el=find(s.on)}if(!el){tell({miss:s.on});continue}
+if(!s.quiet){const r0=el.getBoundingClientRect();if(r0.top<90||r0.bottom>innerHeight-70||r0.left<0||r0.right>innerWidth)center(el),await nap(calm?60:480);if(run!==me)return;const r=el.getBoundingClientRect();hide();try{cur.showPopover()}catch{}cur.style.transform=`translate(${x}px,${y}px)`;cur.offsetWidth;x=r.left+Math.min(r.width*.6,r.width-8);y=r.top+Math.min(r.height*.6,60);cur.style.transform=`translate(${x}px,${y}px)`;await nap(760);if(run!==me)return;if(!calm)cur.firstChild.animate([{transform:"scale(1)"},{transform:"scale(.78)"},{transform:"scale(1)"}],240)}
+if(s.set!=null){el.value=s.set;el.dispatchEvent(new Event("change",{bubbles:true}))}else if(s.type!=null){el.value="";for(let k=0;k<s.type.length;k+=2){if(run!==me)return;el.value=s.type.slice(0,k+2);el.dispatchEvent(new Event("input",{bubbles:true}));await nap(calm?0:22)}}else el.click();
+if(!s.quiet)await nap(s.wait||1500)}
+if(run===me){run=0;hide();tell({end:1})}});
+tell({ready:1})}</script>
+
+</body></html>
